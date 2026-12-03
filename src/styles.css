@@ -15,7 +15,8 @@
   --easy: #1d4ed8;
   --shadow: 0 18px 40px rgba(48, 32, 16, 0.12);
   --radius: 22px;
-  --nav: 88px;
+  --nav: 104px;
+  --tap: 52px;
   font-family: "Segoe UI", "Be Vietnam Pro", system-ui, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -24,6 +25,10 @@
 
 * {
   box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 html,
@@ -41,8 +46,14 @@ body {
 }
 
 button,
-a {
+a,
+.choice,
+.word-btn,
+.import-btn,
+.lesson-card {
   font: inherit;
+  -webkit-tap-highlight-color: rgba(31, 92, 77, 0.16);
+  touch-action: manipulation;
 }
 
 button {
@@ -53,7 +64,8 @@ button {
   width: min(760px, 100%);
   margin: 0 auto;
   min-height: 100dvh;
-  padding: 20px 18px calc(var(--nav) + 28px);
+  padding: 16px max(16px, env(safe-area-inset-right)) calc(var(--nav) + 16px + env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left));
 }
 
 .topbar {
@@ -101,8 +113,9 @@ button {
   border: 1px solid var(--line);
   background: rgba(255, 252, 247, 0.7);
   border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 12px;
+  min-height: var(--tap);
+  padding: 12px 16px;
+  font-size: 14px;
   color: var(--muted);
 }
 
@@ -270,20 +283,20 @@ button {
 .nav {
   position: fixed;
   left: 50%;
-  bottom: 12px;
+  bottom: max(8px, env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  width: min(720px, calc(100% - 20px));
+  width: min(720px, calc(100% - 16px));
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
 }
 
 .nav-4 {
   grid-template-columns: 1fr 1fr 1fr 1fr;
-  background: rgba(255, 252, 247, 0.92);
+  background: rgba(255, 252, 247, 0.94);
   backdrop-filter: blur(14px);
   border: 1px solid var(--line);
-  border-radius: 22px;
-  padding: 8px;
+  border-radius: 24px;
+  padding: 6px;
   z-index: 10;
 }
 
@@ -291,9 +304,12 @@ button {
   text-decoration: none;
   color: var(--muted);
   text-align: center;
-  padding: 10px 8px;
-  border-radius: 16px;
-  font-size: 13px;
+  min-height: var(--tap);
+  display: grid;
+  place-items: center;
+  padding: 10px 4px;
+  border-radius: 18px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -305,10 +321,12 @@ button {
 .back-link {
   color: var(--muted);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 16px;
   display: inline-flex;
+  align-items: center;
   gap: 6px;
-  margin-bottom: 14px;
+  min-height: 48px;
+  margin-bottom: 8px;
 }
 
 .panel {
@@ -353,8 +371,9 @@ button {
 .rate {
   border: 0;
   border-radius: 16px;
-  padding: 14px 16px;
+  padding: 16px 16px;
   font-weight: 600;
+  min-height: var(--tap);
 }
 
 .primary {
@@ -386,8 +405,11 @@ button {
 .word-list span {
   background: var(--paper);
   border-radius: 999px;
-  padding: 6px 10px;
-  font-size: 13px;
+  padding: 10px 14px;
+  font-size: 14px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .study-head {
@@ -483,7 +505,7 @@ button {
 }
 
 .rate {
-  min-height: 74px;
+  min-height: 80px;
 }
 
 .rate small {
@@ -604,6 +626,10 @@ button {
   font-family: Georgia, "Times New Roman", serif;
   margin: 8px 0;
 }
+.login-panel .rates {
+  grid-template-columns: 1fr 1fr;
+}
+
 .login-form {
   display: grid;
   gap: 12px;
@@ -621,7 +647,8 @@ button {
   margin-top: 6px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 12px 14px;
+  padding: 14px 14px;
+  min-height: var(--tap);
   font: inherit;
   font-size: 16px;
   background: #fff;
@@ -642,8 +669,10 @@ button {
   border: 1px solid var(--line);
   background: var(--paper);
   border-radius: 14px;
-  padding: 12px;
+  padding: 16px;
+  min-height: var(--tap);
   text-align: left;
+  font-size: 16px;
 }
 .choice.picked,
 .word-btn.on {
@@ -651,10 +680,63 @@ button {
   background: var(--leaf);
 }
 .import-btn {
-  display: block;
+  display: grid;
+  place-items: center;
   margin: 18px 0 8px;
+  min-height: var(--tap);
+  padding: 16px;
   text-align: center;
   color: var(--forest);
   font-weight: 600;
   cursor: pointer;
+  border: 1px dashed rgba(31, 92, 77, 0.35);
+  border-radius: 16px;
+}
+
+.install-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 18px;
+  margin: 14px 0 18px;
+}
+
+.install-card h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+}
+
+.install-card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.install-card ol {
+  margin: 0 0 12px;
+  padding-left: 1.2em;
+}
+
+.install-card li {
+  margin: 8px 0;
+}
+
+.install-card .primary {
+  margin-top: 0;
+  margin-bottom: 12px;
+}
+
+.install-card .ghost {
+  margin-top: 0;
+}
+
+.banner {
+  min-height: var(--tap);
+  align-content: center;
+}
+
+@media (max-width: 420px) {
+  .nav a {
+    font-size: 11px;
+    letter-spacing: -0.02em;
+  }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { InstallGuide } from "./components/InstallGuide";
 import { ProgressRing } from "./components/ProgressRing";
 import { clearSession, createAccount, currentAccountId, loadAccounts, loginAccount } from "./lib/accounts";
 import { catalog, getLesson } from "./lib/catalog";
@@ -136,7 +137,7 @@ export function App() {
           Nói
         </a>
         <a className={page === "lich-su" ? "active" : ""} href="#/lich-su">
-          Sử
+          Lịch sử
         </a>
       </nav>
     </div>
@@ -217,6 +218,7 @@ function LoginScreen({ onReady }: { onReady: (account: LocalAccount) => void }) 
           </button>
         </form>
       </section>
+      <InstallGuide />
     </div>
   );
 }
@@ -264,6 +266,7 @@ function HomePage({
           Làm bài kiểm tra 20 thẻ
         </button>
       )}
+      <InstallGuide />
       <section className="hero">
         <p className="lead">Xin chào, {loadAccounts().find((item) => item.id === currentAccountId())?.name ?? "bạn"}</p>
         <h2>Bạn đã học được gì?</h2>

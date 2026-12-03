@@ -1,8 +1,19 @@
-const CACHE = "the-anh-v2";
+const CACHE = "the-anh-v3";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(["/", "/index.html", "/manifest.webmanifest", "/favicon.svg", "/mau-the.json"])),
+    caches.open(CACHE).then((cache) =>
+      cache.addAll([
+        "/",
+        "/index.html",
+        "/manifest.webmanifest",
+        "/favicon.svg",
+        "/icon-192.png",
+        "/icon-512.png",
+        "/apple-touch-icon.png",
+        "/mau-the.json",
+      ]),
+    ),
   );
   self.skipWaiting();
 });
