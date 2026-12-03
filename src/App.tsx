@@ -468,8 +468,9 @@ function StudyPage({
   useEffect(() => {
     const timer = window.setInterval(() => {
       const now = Date.now();
-      setProgress((prev) => addStudyTime(prev, now - ticked.current, now));
+      const elapsed = now - ticked.current;
       ticked.current = now;
+      if (elapsed > 0) setProgress((prev) => addStudyTime(prev, elapsed, now));
     }, 15000);
     return () => window.clearInterval(timer);
   }, [setProgress]);
@@ -490,6 +491,8 @@ function StudyPage({
 
   function finish(nextCounts: typeof counts, nextProgress?: UserProgress) {
     const now = Date.now();
+    const elapsed = Math.max(0, now - ticked.current);
+    ticked.current = now;
     setDone(true);
     setProgress((prev) => {
       const base = nextProgress ?? prev;
@@ -511,7 +514,7 @@ function StudyPage({
             ...base.sessions,
           ].slice(0, 80),
         },
-        now - ticked.current,
+        elapsed,
         now,
       );
     });
