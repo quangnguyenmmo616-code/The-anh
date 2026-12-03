@@ -1,0 +1,13 @@
+{
+  "name": "Thẻ Anh",
+  "short_name": "Thẻ Anh",
+  "description": "Học từ vựng tiếng Anh, kiểm tra 20 thẻ, phát âm Mỹ, dùng được khi không mạng.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f3eee4",
+  "theme_color": "#1F5C4D",
+  "lang": "vi",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

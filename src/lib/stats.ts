@@ -1,6 +1,6 @@
-import { allCards, lessons } from "../data/lessons";
 import { freshProgress, isDue } from "./srs";
-import type { AppState, CardProgress, Lesson } from "./types";
+import { catalog } from "./catalog";
+import { CHECKPOINT_EVERY, type Flashcard, type Lesson, type UserProgress } from "./types";
 
 export type LessonStats = {
   total: number;
@@ -9,48 +9,50 @@ export type LessonStats = {
   remaining: number;
   due: number;
   mastery: number;
+  knownCards: Flashcard[];
+  learningCards: Flashcard[];
+  newCards: Flashcard[];
 };
 
-export function cardProgress(state: AppState, cardId: string): CardProgress {
+export function cardProgress(state: UserProgress, cardId: string) {
   return state.cards[cardId] ?? freshProgress();
 }
 
-export function lessonStats(state: AppState, lesson: Lesson, now = Date.now()): LessonStats {
-  const total = lesson.cards.length;
-  let known = 0;
-  let learning = 0;
+export function lessonStats(state: UserProgress, lesson: Lesson, now = Date.now()): LessonStats {
+  const knownCards: Flashcard[] = [];
+  const learningCards: Flashcard[] = [];
+  const newCards: Flashcard[] = [];
   let due = 0;
   for (const card of lesson.cards) {
     const progress = cardProgress(state, card.id);
-    if (progress.status === "known") known += 1;
-    else if (progress.status === "learning") learning += 1;
+    if (progress.status === "known") knownCards.push(card);
+    else if (progress.status === "learning") learningCards.push(card);
+    else newCards.push(card);
     if (isDue(progress, now)) due += 1;
   }
+  const total = lesson.cards.length;
+  const known = knownCards.length;
+  const learning = learningCards.length;
   const remaining = total - known;
   const mastery = total === 0 ? 0 : Math.round(((known + learning * 0.4) / total) * 100);
-  return { total, known, learning, remaining, due, mastery };
+  return { total, known, learning, remaining, due, mastery, knownCards, learningCards, newCards };
 }
 
-export function overallStats(state: AppState, now = Date.now()) {
+export function overallStats(state: UserProgress, now = Date.now()) {
+  const lessons = catalog(state);
   const perLesson = lessons.map((lesson) => lessonStats(state, lesson, now));
-  const total = allCards.length;
+  const total = perLesson.reduce((sum, item) => sum + item.total, 0);
   const known = perLesson.reduce((sum, item) => sum + item.known, 0);
   const learning = perLesson.reduce((sum, item) => sum + item.learning, 0);
   const remaining = total - known;
   const due = perLesson.reduce((sum, item) => sum + item.due, 0);
   const mastery = total === 0 ? 0 : Math.round(((known + learning * 0.4) / total) * 100);
-  const studiedToday = state.sessions.some((session) => {
-    const start = new Date(session.startedAt);
-    const today = new Date(now);
-    return start.toDateString() === today.toDateString();
-  });
-  const cardsToday = state.sessions
-    .filter((session) => new Date(session.startedAt).toDateString() === new Date(now).toDateString())
-    .reduce((sum, session) => sum + session.reviewed, 0);
-  return { total, known, learning, remaining, due, mastery, studiedToday, cardsToday };
+  const knownCards = perLesson.flatMap((item) => item.knownCards);
+  const learningCards = perLesson.flatMap((item) => item.learningCards);
+  return { total, known, learning, remaining, due, mastery, knownCards, learningCards, perLesson };
 }
 
-export function buildQueue(state: AppState, lesson: Lesson, now = Date.now(), limit = 12) {
+export function buildQueue(state: UserProgress, lesson: Lesson, now = Date.now(), limit = CHECKPOINT_EVERY) {
   const due = lesson.cards.filter((card) => isDue(cardProgress(state, card.id), now));
   const learning = lesson.cards.filter((card) => {
     const progress = cardProgress(state, card.id);
@@ -61,11 +63,33 @@ export function buildQueue(state: AppState, lesson: Lesson, now = Date.now(), li
     const progress = cardProgress(state, card.id);
     return progress.status === "known" && !isDue(progress, now);
   });
-  const ordered = [...due, ...fresh, ...learning, ...rest];
   const seen = new Set<string>();
-  return ordered.filter((card) => {
+  return [...due, ...fresh, ...learning, ...rest].filter((card) => {
     if (seen.has(card.id)) return false;
     seen.add(card.id);
     return true;
   }).slice(0, limit);
+}
+
+export function isLessonUnlocked(state: UserProgress, lesson: Lesson) {
+  return lesson.number <= state.passedCheckpoints + 1;
+}
+
+export function lessonGate(state: UserProgress, lesson: Lesson) {
+  if (state.pendingQuiz && state.pendingQuiz.lessonId !== lesson.id) {
+    return { ok: false, reason: "Hãy làm bài kiểm tra 20 thẻ trước khi sang bài khác." };
+  }
+  if (!isLessonUnlocked(state, lesson)) {
+    return { ok: false, reason: "Học và đạt bài kiểm tra bài trước để mở khóa." };
+  }
+  return { ok: true, reason: "" };
+}
+
+export function formatMinutes(ms: number) {
+  const minutes = Math.max(0, Math.round(ms / 60000));
+  if (minutes < 1) return `${Math.max(0, Math.round(ms / 1000))} giây`;
+  if (minutes < 60) return `${minutes} phút`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} giờ ${rest} phút` : `${hours} giờ`;
 }

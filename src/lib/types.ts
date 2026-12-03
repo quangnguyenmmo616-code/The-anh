@@ -38,13 +38,65 @@ export type StudySession = {
   lessonId: string;
   startedAt: number;
   endedAt: number;
+  durationMs: number;
   reviewed: number;
   again: number;
   good: number;
   easy: number;
 };
 
-export type AppState = {
+export type QuizKind = "mcq" | "type";
+
+export type QuizItem = {
+  id: string;
+  kind: QuizKind;
+  cardId: string;
+  prompt: string;
+  answer: string;
+  options?: string[];
+};
+
+export type PendingQuiz = {
+  lessonId: string;
+  cardIds: string[];
+  items: QuizItem[];
+  createdAt: number;
+};
+
+export type QuizAttempt = {
+  id: string;
+  lessonId: string;
+  at: number;
+  score: number;
+  total: number;
+  passed: boolean;
+  durationMs: number;
+};
+
+export type UserProgress = {
   cards: Record<string, CardProgress>;
   sessions: StudySession[];
+  quizzes: QuizAttempt[];
+  reviewBatch: string[];
+  pendingQuiz: PendingQuiz | null;
+  passedCheckpoints: number;
+  lastStudiedAt: number | null;
+  studyMsTotal: number;
+  studyMsToday: number;
+  studyDay: string;
+  importedLessons: Lesson[];
+  speakScores: Record<string, { score: number; at: number }>;
+  updatedAt: number;
 };
+
+export type LocalAccount = {
+  id: string;
+  name: string;
+  pinSalt: string;
+  pinHash: string;
+  createdAt: number;
+};
+
+export const CHECKPOINT_EVERY = 20;
+export const PASS_SCORE = 16;
+export const DAILY_GOAL_MS = 10 * 60 * 1000;

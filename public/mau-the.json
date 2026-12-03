@@ -1,0 +1,21 @@
+{
+  "lessons": [
+    {
+      "id": "mau-chao",
+      "titleVi": "Mẫu nhập",
+      "titleEn": "Import sample",
+      "level": "A1",
+      "topic": "Tệp của bạn",
+      "blurb": "Định dạng JSON để nhập thẻ.",
+      "cards": [
+        {
+          "front": "Welcome",
+          "phonetic": "/ˈwelkəm/",
+          "back": "Chào mừng",
+          "example": "Welcome to class.",
+          "exampleVi": "Chào mừng đến lớp học."
+        }
+      ]
+    }
+  ]
+}

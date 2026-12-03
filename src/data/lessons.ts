@@ -34,6 +34,14 @@ export const lessons: Lesson[] = [
       c("chao-hoi", "please", "Please", "/pliːz/", "Làm ơn / Vui lòng", "Can I have some water, please?", "Làm ơn cho tôi xin ít nước."),
       c("chao-hoi", "excuse-me", "Excuse me", "/ɪkˈskjuːz miː/", "Xin lỗi (gây chú ý)", "Excuse me, is this seat free?", "Xin lỗi, chỗ này còn trống không?"),
       c("chao-hoi", "nice-to-meet", "Nice to meet you", "/naɪs tə ˈmiːt juː/", "Rất vui được gặp bạn", "Nice to meet you. My name is Lan.", "Rất vui được gặp bạn. Mình tên Lan."),
+      c("chao-hoi", "how-are-you", "How are you?", "/haʊ ər juː/", "Bạn khỏe không?", "How are you today?", "Hôm nay bạn khỏe không?"),
+      c("chao-hoi", "im-fine", "I’m fine", "/aɪm faɪn/", "Tôi khỏe", "I’m fine, thank you.", "Tôi khỏe, cảm ơn."),
+      c("chao-hoi", "whats-your-name", "What’s your name?", "/wɒts jɔː neɪm/", "Bạn tên gì?", "What’s your name?", "Bạn tên gì?"),
+      c("chao-hoi", "my-name-is", "My name is", "/maɪ neɪm ɪz/", "Tên tôi là", "My name is Quang.", "Tên tôi là Quang."),
+      c("chao-hoi", "yes", "Yes", "/jes/", "Vâng / Có", "Yes, please.", "Vâng, làm ơn."),
+      c("chao-hoi", "no", "No", "/nəʊ/", "Không", "No, thank you.", "Không, cảm ơn."),
+      c("chao-hoi", "sorry", "Sorry", "/ˈsɒri/", "Xin lỗi", "Sorry, I don’t understand.", "Xin lỗi, tôi không hiểu."),
+      c("chao-hoi", "how-old", "How old are you?", "/haʊ əʊld ər juː/", "Bạn bao nhiêu tuổi?", "How old are you?", "Bạn bao nhiêu tuổi?"),
     ],
   },
   {
@@ -57,6 +65,14 @@ export const lessons: Lesson[] = [
       c("gia-dinh", "wife", "Wife", "/waɪf/", "Vợ", "His wife is very kind.", "Vợ anh ấy rất tốt bụng."),
       c("gia-dinh", "grandmother", "Grandmother", "/ˈɡrænmʌðə/", "Bà", "My grandmother tells stories.", "Bà tôi hay kể chuyện."),
       c("gia-dinh", "grandfather", "Grandfather", "/ˈɡrænfɑːðə/", "Ông", "My grandfather drinks tea.", "Ông tôi uống trà."),
+      c("gia-dinh", "baby", "Baby", "/ˈbeɪbi/", "Em bé", "The baby is sleeping.", "Em bé đang ngủ."),
+      c("gia-dinh", "uncle", "Uncle", "/ˈʌŋkl/", "Chú / Bác", "My uncle lives nearby.", "Chú tôi sống gần đây."),
+      c("gia-dinh", "aunt", "Aunt", "/ɑːnt/", "Cô / Dì", "Her aunt is a doctor.", "Dì cô ấy là bác sĩ."),
+      c("gia-dinh", "cousin", "Cousin", "/ˈkʌzn/", "Anh chị em họ", "I have two cousins.", "Tôi có hai anh chị em họ."),
+      c("gia-dinh", "child", "Child", "/tʃaɪld/", "Đứa trẻ / Con", "They have one child.", "Họ có một đứa con."),
+      c("gia-dinh", "children", "Children", "/ˈtʃɪldrən/", "Trẻ em / Các con", "The children are at school.", "Bọn trẻ đang ở trường."),
+      c("gia-dinh", "friend", "Friend", "/frend/", "Bạn bè", "He is my best friend.", "Anh ấy là bạn thân của tôi."),
+      c("gia-dinh", "people", "People", "/ˈpiːpl/", "Người / Mọi người", "Many people live here.", "Nhiều người sống ở đây."),
     ],
   },
   {
@@ -80,6 +96,14 @@ export const lessons: Lesson[] = [
       c("an-uong", "fruit", "Fruit", "/fruːt/", "Trái cây", "Eat more fruit.", "Hãy ăn nhiều trái cây hơn."),
       c("an-uong", "delicious", "Delicious", "/dɪˈlɪʃəs/", "Ngon", "This soup is delicious.", "Món súp này ngon quá."),
       c("an-uong", "hungry", "I’m hungry", "/aɪm ˈhʌŋɡri/", "Tôi đói", "I’m hungry. Let’s eat.", "Tôi đói rồi. Mình ăn đi."),
+      c("an-uong", "milk", "Milk", "/mɪlk/", "Sữa", "I drink milk at breakfast.", "Tôi uống sữa lúc ăn sáng."),
+      c("an-uong", "noodles", "Noodles", "/ˈnuːdlz/", "Mì", "I like noodles for lunch.", "Tôi thích ăn mì buổi trưa."),
+      c("an-uong", "fish", "Fish", "/fɪʃ/", "Cá", "We eat fish on Friday.", "Thứ sáu chúng tôi ăn cá."),
+      c("an-uong", "vegetable", "Vegetable", "/ˈvedʒtəbl/", "Rau củ", "Eat more vegetables.", "Hãy ăn nhiều rau hơn."),
+      c("an-uong", "thirsty", "I’m thirsty", "/aɪm ˈθɜːsti/", "Tôi khát", "I’m thirsty. I need water.", "Tôi khát. Tôi cần nước."),
+      c("an-uong", "menu", "Menu", "/ˈmenjuː/", "Thực đơn", "Can I see the menu?", "Cho tôi xem thực đơn được không?"),
+      c("an-uong", "bill", "Bill", "/bɪl/", "Hóa đơn", "Can I have the bill, please?", "Làm ơn cho tôi hóa đơn."),
+      c("an-uong", "eat", "Eat", "/iːt/", "Ăn", "Let’s eat together.", "Mình ăn cùng nhau nhé."),
     ],
   },
   {
@@ -103,6 +127,14 @@ export const lessons: Lesson[] = [
       c("thoi-gian", "work", "Work", "/wɜːk/", "Làm việc / Công việc", "I work from home.", "Tôi làm việc ở nhà."),
       c("thoi-gian", "sleep", "Sleep", "/sliːp/", "Ngủ", "I sleep at ten.", "Tôi đi ngủ lúc mười giờ."),
       c("thoi-gian", "wake-up", "Wake up", "/weɪk ʌp/", "Thức dậy", "I wake up at six.", "Tôi thức dậy lúc sáu giờ."),
+      c("thoi-gian", "hour", "Hour", "/ˈaʊə/", "Giờ (khoảng thời gian)", "The class is one hour.", "Buổi học dài một giờ."),
+      c("thoi-gian", "minute", "Minute", "/ˈmɪnɪt/", "Phút", "Wait five minutes.", "Đợi năm phút."),
+      c("thoi-gian", "night", "Night", "/naɪt/", "Ban đêm", "Good night.", "Chúc ngủ ngon."),
+      c("thoi-gian", "monday", "Monday", "/ˈmʌndeɪ/", "Thứ hai", "I work on Monday.", "Thứ hai tôi đi làm."),
+      c("thoi-gian", "friday", "Friday", "/ˈfraɪdeɪ/", "Thứ sáu", "Friday is my favorite day.", "Thứ sáu là ngày tôi thích nhất."),
+      c("thoi-gian", "month", "Month", "/mʌnθ/", "Tháng", "This month is busy.", "Tháng này rất bận."),
+      c("thoi-gian", "year", "Year", "/jɪə/", "Năm", "I am twenty this year.", "Năm nay tôi hai mươi tuổi."),
+      c("thoi-gian", "now", "Now", "/naʊ/", "Bây giờ", "I am busy now.", "Bây giờ tôi đang bận."),
     ],
   },
   {
@@ -126,12 +158,30 @@ export const lessons: Lesson[] = [
       c("di-lai", "straight", "Go straight", "/ɡəʊ streɪt/", "Đi thẳng", "Go straight for two blocks.", "Đi thẳng thêm hai dãy phố."),
       c("di-lai", "near", "Near", "/nɪə/", "Gần", "The cafe is near my house.", "Quán cà phê gần nhà tôi."),
       c("di-lai", "far", "Far", "/fɑː/", "Xa", "The station is not far.", "Nhà ga không xa."),
+      c("di-lai", "map", "Map", "/mæp/", "Bản đồ", "Look at the map.", "Hãy nhìn bản đồ."),
+      c("di-lai", "street", "Street", "/striːt/", "Đường phố", "This street is very busy.", "Con đường này rất đông."),
+      c("di-lai", "station", "Station", "/ˈsteɪʃn/", "Nhà ga", "The station is over there.", "Nhà ga ở đằng kia."),
+      c("di-lai", "airport", "Airport", "/ˈeəpɔːt/", "Sân bay", "We go to the airport.", "Chúng tôi ra sân bay."),
+      c("di-lai", "left", "Left", "/left/", "Bên trái", "The shop is on the left.", "Cửa hàng ở bên trái."),
+      c("di-lai", "right", "Right", "/raɪt/", "Bên phải", "My house is on the right.", "Nhà tôi ở bên phải."),
+      c("di-lai", "stop", "Stop", "/stɒp/", "Dừng lại", "Please stop here.", "Làm ơn dừng ở đây."),
+      c("di-lai", "here", "Here", "/hɪə/", "Ở đây", "I live here.", "Tôi sống ở đây."),
     ],
   },
 ];
 
-export const allCards = lessons.flatMap((lesson) => lesson.cards);
+export const seedLessons = lessons;
+
+export function allCardsOf(list: Lesson[]) {
+  return list.flatMap((lesson) => lesson.cards);
+}
+
+export function getLessonFrom(list: Lesson[], id: string) {
+  return list.find((lesson) => lesson.id === id);
+}
+
+export const allCards = allCardsOf(lessons);
 
 export function getLesson(id: string) {
-  return lessons.find((lesson) => lesson.id === id);
+  return getLessonFrom(lessons, id);
 }

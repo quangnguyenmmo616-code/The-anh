@@ -1,10 +1,12 @@
 # Thẻ Anh
 
-Flashcard app for learning everyday English (A1–A2) with Vietnamese UI.
+Học từ vựng tiếng Anh (A1–A2) với giao diện tiếng Việt. Dùng được khi không mạng.
 
-- Pick a lesson, flip cards, mark **Lại / Tốt / Dễ**
-- Progress is saved in this browser (`localStorage`)
-- Five seeded lessons: greetings, family, food, time, getting around
+- Tài khoản + PIN trên máy: tiến độ và thời gian học gắn với người đăng nhập
+- Mỗi 20 thẻ: bài kiểm tra (chọn từ / viết từ). Đạt mới mở bài tiếp
+- Nhắc học, thẻ quá hạn, cảnh báo bỏ ngày
+- Phát âm Mỹ: nghe mẫu, ghi âm, nghe lại, điểm gần đúng trên máy
+- Nhập thêm thẻ JSON, CSV, Excel (.xlsx/.xls) hoặc PDF (`public/mau-the.json`)
 
 ```bash
 npm install

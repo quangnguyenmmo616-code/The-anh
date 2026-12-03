@@ -1,31 +1,77 @@
-import type { AppState, CardProgress, StudySession } from "./types";
+import type { UserProgress } from "./types";
 
-const KEY = "the-anh:v1";
+function keyFor(accountId: string) {
+  return `the-anh:progress:${accountId}`;
+}
 
-const empty: AppState = { cards: {}, sessions: [] };
+export function emptyProgress(): UserProgress {
+  return {
+    cards: {},
+    sessions: [],
+    quizzes: [],
+    reviewBatch: [],
+    pendingQuiz: null,
+    passedCheckpoints: 0,
+    lastStudiedAt: null,
+    studyMsTotal: 0,
+    studyMsToday: 0,
+    studyDay: dayKey(),
+    importedLessons: [],
+    speakScores: {},
+    updatedAt: Date.now(),
+  };
+}
 
-export function loadState(): AppState {
+export function dayKey(now = Date.now()) {
+  const d = new Date(now);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+export function loadProgress(accountId: string): UserProgress {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...empty, cards: {}, sessions: [] };
-    const parsed = JSON.parse(raw) as AppState;
-    return {
-      cards: parsed.cards ?? {},
-      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
-    };
+    const raw = localStorage.getItem(keyFor(accountId));
+    if (!raw) return emptyProgress();
+    const parsed = JSON.parse(raw) as UserProgress;
+    return normalizeProgress(parsed);
   } catch {
-    return { cards: {}, sessions: [] };
+    return emptyProgress();
   }
 }
 
-export function saveState(state: AppState) {
-  localStorage.setItem(KEY, JSON.stringify(state));
+export function saveProgress(accountId: string, progress: UserProgress) {
+  localStorage.setItem(keyFor(accountId), JSON.stringify({ ...progress, updatedAt: Date.now() }));
 }
 
-export function upsertCard(state: AppState, cardId: string, progress: CardProgress): AppState {
-  return { ...state, cards: { ...state.cards, [cardId]: progress } };
+function normalizeProgress(parsed: UserProgress): UserProgress {
+  const base = emptyProgress();
+  const today = dayKey();
+  const studyDay = parsed.studyDay || today;
+  const rolled = studyDay === today ? parsed.studyMsToday || 0 : 0;
+  return {
+    ...base,
+    ...parsed,
+    cards: parsed.cards ?? {},
+    sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+    quizzes: Array.isArray(parsed.quizzes) ? parsed.quizzes : [],
+    reviewBatch: Array.isArray(parsed.reviewBatch) ? parsed.reviewBatch : [],
+    pendingQuiz: parsed.pendingQuiz ?? null,
+    passedCheckpoints: parsed.passedCheckpoints ?? 0,
+    importedLessons: Array.isArray(parsed.importedLessons) ? parsed.importedLessons : [],
+    speakScores: parsed.speakScores ?? {},
+    studyMsToday: rolled,
+    studyDay: today,
+  };
 }
 
-export function addSession(state: AppState, session: StudySession): AppState {
-  return { ...state, sessions: [session, ...state.sessions].slice(0, 80) };
+export function addStudyTime(progress: UserProgress, ms: number, now = Date.now()): UserProgress {
+  const today = dayKey(now);
+  const todayMs = progress.studyDay === today ? progress.studyMsToday : 0;
+  return {
+    ...progress,
+    studyDay: today,
+    studyMsToday: todayMs + ms,
+    studyMsTotal: progress.studyMsTotal + ms,
+    lastStudiedAt: now,
+    updatedAt: now,
+  };
 }
