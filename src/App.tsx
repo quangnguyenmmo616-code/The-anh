@@ -568,7 +568,12 @@ function StudyPage({
       </a>
       <div className="study-head">
         <span>
-          Thẻ {index + 1}/{queue.length} · lô {progress.reviewBatch.length}/20
+          Thẻ {index + 1}/{queue.length} · lô{" "}
+          {Math.min(
+            20,
+            progress.reviewBatch.length + (card && !progress.reviewBatch.includes(card.id) ? 1 : 0),
+          )}
+          /20
         </span>
         <span>{flipped ? "Bạn nhớ thế nào?" : "Chạm để lật"}</span>
       </div>
@@ -624,20 +629,23 @@ function QuizPage({
   progress: UserProgress;
   setProgress: (next: UserProgress | ((prev: UserProgress) => UserProgress)) => void;
 }) {
-  const quiz = progress.pendingQuiz;
+  const [session] = useState(() => progress.pendingQuiz);
   const [index, setIndex] = useState(0);
   const [typed, setTyped] = useState("");
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
   const [startedAt] = useState(() => Date.now());
   const [choice, setChoice] = useState<string | null>(null);
+  const quiz = progress.pendingQuiz ?? (finished ? session : null);
 
   if (!quiz) {
     return (
       <section className="panel empty">
         <h3>Chưa tới bài kiểm tra</h3>
         <p>Học đủ 20 thẻ để mở kiểm tra.</p>
-        <a href="#/">Về tiến độ</a>
+        <a className="primary" href="#/" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
+          Về tiến độ
+        </a>
       </section>
     );
   }
@@ -785,8 +793,11 @@ function SpeakPage({
 
   useEffect(() => {
     setScore(progress.speakScores[card?.id ?? ""]?.score ?? null);
-    setBlobUrl(null);
-  }, [card?.id, progress.speakScores]);
+    setBlobUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return null;
+    });
+  }, [card?.id]);
 
   if (!lesson || !card) {
     return <p className="empty">Hãy mở khóa một bài để luyện nói.</p>;
