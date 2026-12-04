@@ -1,10 +1,7 @@
 import { hashPin, randomSalt, verifyPin } from "./hash";
 import type { Flashcard, Lesson } from "./types";
 
-/** Default admin PIN. Change it in Quản trị after first login. Not shown in the app UI. */
-export const DEFAULT_ADMIN_PIN = "246810";
-
-const PIN_KEY = "the-anh:admin-pin:v1";
+const PIN_KEY = "the-anh:admin-pin:v2";
 const OVERLAY_KEY = "the-anh:deck-overlay:v1";
 const SESSION_KEY = "the-anh:admin-session";
 const DECK_EVENT = "the-anh-deck";
@@ -37,14 +34,14 @@ function loadPinRecord(): AdminPinRecord | null {
   return null;
 }
 
-async function ensurePinRecord(): Promise<AdminPinRecord> {
-  const have = loadPinRecord();
-  if (have) return have;
-  const salt = randomSalt();
-  const hash = await hashPin(DEFAULT_ADMIN_PIN, salt);
-  const record = { salt, hash };
-  localStorage.setItem(PIN_KEY, JSON.stringify(record));
-  return record;
+export function hasAdminPin() {
+  return loadPinRecord() !== null;
+}
+
+function assertPinShape(pin: string) {
+  if (pin.trim().length < 4 || pin.trim().length > 32) {
+    throw new Error("PIN/mật khẩu mới cần 4–32 ký tự.");
+  }
 }
 
 export function isAdminUnlocked() {
@@ -55,18 +52,27 @@ export function lockAdmin() {
   sessionStorage.removeItem(SESSION_KEY);
 }
 
+export async function createAdminPin(pin: string) {
+  if (loadPinRecord()) throw new Error("PIN quản trị đã được đặt trên máy này.");
+  assertPinShape(pin);
+  const salt = randomSalt();
+  const hash = await hashPin(pin.trim(), salt);
+  localStorage.setItem(PIN_KEY, JSON.stringify({ salt, hash }));
+  sessionStorage.setItem(SESSION_KEY, "1");
+}
+
 export async function unlockAdmin(pin: string) {
-  const record = await ensurePinRecord();
+  const record = loadPinRecord();
+  if (!record) throw new Error("Chưa có PIN quản trị. Hãy tạo PIN trước.");
   const ok = await verifyPin(pin.trim(), record.salt, record.hash);
   if (!ok) throw new Error("PIN quản trị chưa đúng.");
   sessionStorage.setItem(SESSION_KEY, "1");
 }
 
 export async function changeAdminPin(current: string, next: string) {
-  if (next.trim().length < 4 || next.trim().length > 32) {
-    throw new Error("PIN/mật khẩu mới cần 4–32 ký tự.");
-  }
-  const record = await ensurePinRecord();
+  assertPinShape(next);
+  const record = loadPinRecord();
+  if (!record) throw new Error("Chưa có PIN quản trị. Hãy tạo PIN trước.");
   const ok = await verifyPin(current.trim(), record.salt, record.hash);
   if (!ok) throw new Error("PIN hiện tại chưa đúng.");
   const salt = randomSalt();

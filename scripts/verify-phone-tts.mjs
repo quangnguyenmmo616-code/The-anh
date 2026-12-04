@@ -101,11 +101,18 @@ async function runUa(browser, ua) {
   assertSpoke(`${ua.name} study`, studyLog);
 
   await page.goto(`${BASE}#/quan-tri`);
+  await page.getByRole("heading", { name: "Tạo PIN quản trị" }).waitFor();
+  const setupPins = page.locator('input[type="password"]');
+  await setupPins.nth(0).fill("135790");
+  await setupPins.nth(1).fill("135790");
+  await page.getByRole("button", { name: "Đặt PIN quản trị" }).click();
+  await page.getByRole("button", { name: "Thêm bài mới" }).waitFor();
+  await page.getByRole("button", { name: "Đăng xuất quản trị" }).click();
   await page.getByRole("heading", { name: "Nhập PIN quản trị" }).waitFor();
   await page.locator('input[type="password"]').fill("0000");
   await page.getByRole("button", { name: "Vào quản trị" }).click();
   await page.getByText("PIN quản trị chưa đúng.").waitFor();
-  await page.locator('input[type="password"]').fill("246810");
+  await page.locator('input[type="password"]').fill("135790");
   await page.getByRole("button", { name: "Vào quản trị" }).click();
   await page.getByRole("button", { name: "Thêm bài mới" }).waitFor();
 
