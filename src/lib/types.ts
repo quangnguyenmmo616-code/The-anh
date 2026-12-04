@@ -34,6 +34,8 @@ export type Lesson = {
   cards: Flashcard[];
 };
 
+export type WarehouseCard = Flashcard & { level: "A1" | "A2" };
+
 export type CardProgress = {
   ease: number;
   interval: number;

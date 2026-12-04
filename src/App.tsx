@@ -6,7 +6,7 @@ import { ProgressRing } from "./components/ProgressRing";
 import { clearSession, createAccount, currentAccountId, loadAccounts, loginAccount } from "./lib/accounts";
 import { lockAdmin, onDeckChange } from "./lib/admin";
 import { catalog, getLesson } from "./lib/catalog";
-import { parseDeckFile } from "./lib/importDeck";
+import { parseDeckFile, warehouseCardsFromLessons } from "./lib/importDeck";
 import { recordReview } from "./lib/progress";
 import { answersMatch, PASS_SCORE } from "./lib/quiz";
 import { studyReminders } from "./lib/reminders";
@@ -14,6 +14,7 @@ import { reviewCard } from "./lib/srs";
 import { localSimilarity, recognizeOnce, recorderMime, rmsOfBlob, speakUs, unlockSpeech } from "./lib/speak";
 import { buildQueue, formatMinutes, lessonGate, lessonStats, overallStats } from "./lib/stats";
 import { addStudyTime, loadProgress, saveProgress } from "./lib/storage";
+import { lessonsFromWarehouse, mergeIntoWarehouse } from "./lib/warehouse";
 import { pullRemoteProgress, pushRemoteProgress } from "./lib/sync";
 import type { ConfuseNote, LocalAccount, Rating, UserProgress } from "./lib/types";
 
@@ -98,6 +99,9 @@ export function App() {
   const reminders = studyReminders(progress);
   const lessons = catalog(progress);
   const studyLesson = lessons.find((lesson) => lesson.number === progress.passedCheckpoints + 1) ?? lessons[0];
+  const studyHref = progress.pendingQuiz ? "#/kiem-tra" : studyLesson ? `#/bai/${studyLesson.id}` : "#/";
+  const writeHref = studyLesson ? `#/viet/${studyLesson.id}` : "#/";
+  const speakHref = studyLesson ? `#/phat-am/${studyLesson.id}` : "#/";
 
   if (!account) {
     return (
@@ -152,7 +156,7 @@ export function App() {
       ) : page === "lich-su" ? (
         <HistoryPage progress={progress} />
       ) : page === "quan-tri" ? (
-        <AdminPage progress={progress} setProgress={setProgress} />
+        <AdminPage progress={progress} />
       ) : (
         <HomePage progress={progress} setProgress={setProgress} overall={overall} reminders={reminders} />
       )}
@@ -163,14 +167,14 @@ export function App() {
         </a>
         <a
           className={page === "bai" || page === "hoc" || page === "kiem-tra" ? "active" : ""}
-          href={progress.pendingQuiz ? "#/kiem-tra" : `#/bai/${studyLesson.id}`}
+          href={studyHref}
         >
           Học
         </a>
-        <a className={page === "viet" ? "active" : ""} href={`#/viet/${studyLesson.id}`}>
+        <a className={page === "viet" ? "active" : ""} href={writeHref}>
           Viết
         </a>
-        <a className={page === "phat-am" ? "active" : ""} href={`#/phat-am/${studyLesson.id}`}>
+        <a className={page === "phat-am" ? "active" : ""} href={speakHref}>
           Nói
         </a>
         <a className={page === "lich-su" ? "active" : ""} href="#/lich-su">
@@ -292,13 +296,17 @@ function HomePage({
     setImportMsg(`Đang đọc “${file.name}”…`);
     try {
       const imported = await parseDeckFile(file);
-      if (!imported.length) {
-        setImportMsg("Không đọc được thẻ. Excel: cột tiếng Anh + tiếng Việt. PDF: mỗi dòng “Hello - Xin chào”.");
+      const incoming = warehouseCardsFromLessons(imported);
+      if (!incoming.length) {
+        setImportMsg("Không đọc được thẻ. Excel: cột tiếng Anh + tiếng Việt (+ trình độ). PDF: mỗi dòng “Hello - Xin chào”.");
         return;
       }
-      const added = imported.reduce((sum, lesson) => sum + lesson.cards.length, 0);
-      setProgress((prev) => ({ ...prev, importedLessons: [...prev.importedLessons, ...imported], updatedAt: Date.now() }));
-      setImportMsg(`Đã nhập ${imported.length} bài, ${added} thẻ từ “${file.name}”. Bài nhập xếp sau bài mẫu; đạt kiểm tra để mở lần lượt.`);
+      const { added, skipped, total } = mergeIntoWarehouse(incoming);
+      const lessonCount = lessonsFromWarehouse().length;
+      setProgress((prev) => (prev.importedLessons.length ? { ...prev, importedLessons: [], updatedAt: Date.now() } : prev));
+      setImportMsg(
+        `Đã thêm ${added} từ mới, bỏ ${skipped} trùng (không phân biệt hoa thường) từ “${file.name}”. Kho ${total} từ · ${lessonCount} bài (20 từ/bài, kiểm tra 16/20).`,
+      );
     } catch (error) {
       setImportMsg(error instanceof Error ? `Không nhập được: ${error.message}` : "Không nhập được tệp này.");
     }
@@ -321,7 +329,7 @@ function HomePage({
       <section className="hero">
         <p className="lead">Xin chào, {loadAccounts().find((item) => item.id === currentAccountId())?.name ?? "bạn"}</p>
         <h2>Bạn đã học được gì?</h2>
-        <p className="lead">Thành thạo theo từng từ, thời gian học, và bài nào còn khóa.</p>
+        <p className="lead">Kho từ do bạn nhập (Excel/PDF). App lọc trùng và chia bài 20 từ theo A1/A2.</p>
         <div className="stats">
           <div className="stat">
             <b>{overall.mastery}%</b>
@@ -387,7 +395,11 @@ function HomePage({
         placeholder="Tìm bài hoặc từ…"
         aria-label="Tìm bài hoặc từ"
       />
-      {visibleLessons.length === 0 ? <p className="empty">Không thấy bài nào khớp.</p> : null}
+      {lessons.length === 0 ? (
+        <p className="empty">Chưa có từ trong kho. Nhập Excel hoặc PDF bên dưới — trùng sẽ bị bỏ, rồi chia bài 20 từ.</p>
+      ) : visibleLessons.length === 0 ? (
+        <p className="empty">Không thấy bài nào khớp.</p>
+      ) : null}
       <div className="lesson-list">
         {visibleLessons.map((lesson) => {
           const stats = lessonStats(progress, lesson);
@@ -433,7 +445,7 @@ function HomePage({
         })}
       </div>
       <label className="import-btn">
-        Nhập thẻ JSON, CSV, Excel (.xlsx/.xls) hoặc PDF
+        Kho từ: nhập Excel (.xlsx) hoặc PDF (CSV/JSON cũng được)
         <input
           type="file"
           accept=".json,.csv,.tsv,.xlsx,.xls,.ods,.pdf,application/json,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

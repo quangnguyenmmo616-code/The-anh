@@ -1,5 +1,5 @@
 import { persistCardImage } from "./pictures";
-import type { Flashcard, Lesson } from "./types";
+import type { Flashcard, Lesson, WarehouseCard } from "./types";
 
 type LooseCard = {
   id?: string;
@@ -36,6 +36,7 @@ const PHONETIC_HEADERS = ["phonetic", "ipa", "phien am", "phiên âm"];
 const EXAMPLE_HEADERS = ["example", "vi du", "ví dụ"];
 const EXAMPLE_VI_HEADERS = ["examplevi", "example_vi", "viduviet", "ví dụ việt"];
 const IMAGE_HEADERS = ["image", "img", "illustration", "hinh", "hình", "anh", "ảnh", "picture", "photo"];
+const LEVEL_HEADERS = ["level", "trinh do", "trình độ", "cefr", "band", "cap do", "cấp độ"];
 
 function slug(value: string) {
   return value
@@ -92,6 +93,22 @@ function toLesson(raw: LooseLesson, fallbackTitle: string, index: number): Lesso
   };
 }
 
+export function parseLevel(value: string, fallback: "A1" | "A2" = "A1"): "A1" | "A2" {
+  const text = value.toUpperCase();
+  if (text.includes("A2")) return "A2";
+  if (text.includes("A1")) return "A1";
+  return fallback;
+}
+
+export function warehouseCardsFromLessons(lessons: Lesson[]): WarehouseCard[] {
+  return lessons.flatMap((lesson) =>
+    lesson.cards.map((card) => ({
+      ...card,
+      level: lesson.level === "A2" ? "A2" : "A1",
+    })),
+  );
+}
+
 function hashCode(value: string) {
   let h = 0;
   for (let i = 0; i < value.length; i += 1) h = (h << 5) - h + value.charCodeAt(i);
@@ -123,8 +140,10 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
   const exampleCol = hasHeader ? findCol(headerKeys, EXAMPLE_HEADERS) : -1;
   const exampleViCol = hasHeader ? findCol(headerKeys, EXAMPLE_VI_HEADERS) : -1;
   const imageCol = hasHeader ? findCol(headerKeys, IMAGE_HEADERS) : -1;
+  const levelCol = hasHeader ? findCol(headerKeys, LEVEL_HEADERS) : -1;
+  const sheetLevel = parseLevel(sheetTitle);
 
-  const groups = new Map<string, LooseCard[]>();
+  const groups: { A1: LooseCard[]; A2: LooseCard[] } = { A1: [], A2: [] };
   for (const row of body) {
     const card: LooseCard = {
       front: row[frontCol],
@@ -135,13 +154,12 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
       image: imageCol >= 0 ? row[imageCol] : "",
     };
     if (!card.front || !card.back) continue;
-    const lessonName = (lessonCol >= 0 && row[lessonCol] ? row[lessonCol] : sheetTitle) || "Bài nhập";
-    const list = groups.get(lessonName) ?? [];
-    list.push(card);
-    groups.set(lessonName, list);
+    const lessonHint = lessonCol >= 0 && row[lessonCol] ? row[lessonCol] : "";
+    const level = parseLevel(levelCol >= 0 ? row[levelCol] : "", parseLevel(lessonHint, sheetLevel));
+    groups[level].push(card);
   }
-  return [...groups.entries()]
-    .map(([title, cards], index) => toLesson({ titleVi: title, cards }, title, index))
+  return (["A1", "A2"] as const)
+    .map((level, index) => toLesson({ titleVi: `Kho ${level}`, level, cards: groups[level] }, `Kho ${level}`, index))
     .filter((lesson): lesson is Lesson => Boolean(lesson));
 }
 
@@ -261,7 +279,10 @@ async function parsePdf(buffer: ArrayBuffer, fileName: string): Promise<Lesson[]
     if (current.trim()) lines.push(current.trim());
   }
   const title = fileName.replace(/\.[^.]+$/, "") || "Bài PDF";
-  return parsePlainPairs(lines.join("\n"), title);
+  return parsePlainPairs(lines.join("\n"), title).map((lesson) => ({
+    ...lesson,
+    level: parseLevel(title, lesson.level),
+  }));
 }
 
 export async function parseDeckFile(file: File): Promise<Lesson[]> {
