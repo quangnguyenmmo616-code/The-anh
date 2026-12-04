@@ -446,7 +446,7 @@ button {
   width: min(180px, 56vw);
   height: min(180px, 56vw);
   border-radius: 24px;
-  margin: 0 auto 10px;
+  margin: 10px auto;
 }
 
 .write-feedback {
@@ -466,6 +466,39 @@ button {
   color: var(--again);
 }
 
+.confuse {
+  margin-top: 14px;
+  margin-bottom: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #f8e7dc;
+  text-align: left;
+}
+
+.confuse strong {
+  display: block;
+  font-size: 13px;
+  color: var(--again);
+  margin-bottom: 6px;
+}
+
+.confuse p {
+  margin: 8px 0 0;
+  font-size: 14px;
+}
+
+.confuse em {
+  display: block;
+  color: var(--muted);
+  font-style: normal;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.lesson-list {
+  margin-top: 12px;
+}
+
 .word-btn {
   display: inline-flex;
   align-items: center;
@@ -483,7 +516,6 @@ button {
 
 .flip-card {
   perspective: 1200px;
-  min-height: 400px;
 }
 
 .flip-inner {
@@ -498,8 +530,8 @@ button {
 }
 
 .face {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  min-height: 400px;
   backface-visibility: hidden;
   background: var(--card);
   border: 1px solid var(--line);
@@ -513,8 +545,24 @@ button {
 }
 
 .face.back {
+  position: absolute;
+  inset: 0;
+  height: max-content;
+  min-height: 100%;
   transform: rotateY(180deg);
   background: linear-gradient(180deg, #fffdf9, #f4efe6);
+  justify-content: flex-start;
+}
+
+.flip-card.flipped .face:not(.back) {
+  position: absolute;
+  inset: 0;
+}
+
+.flip-card.flipped .face.back {
+  position: relative;
+  inset: auto;
+  height: auto;
 }
 
 .hint {

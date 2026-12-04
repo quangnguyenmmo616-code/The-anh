@@ -2,6 +2,15 @@ export type Rating = "again" | "good" | "easy";
 
 export type CardStatus = "new" | "learning" | "known";
 
+export type ConfuseNote = {
+  with: string;
+  noteVi: string;
+  thisEn: string;
+  thisVi: string;
+  otherEn: string;
+  otherVi: string;
+};
+
 export type Flashcard = {
   id: string;
   lessonId: string;
@@ -11,6 +20,7 @@ export type Flashcard = {
   example: string;
   exampleVi: string;
   image: string;
+  confuse?: ConfuseNote;
 };
 
 export type Lesson = {

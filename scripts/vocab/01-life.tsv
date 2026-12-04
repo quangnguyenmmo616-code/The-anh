@@ -1,0 +1,102 @@
+# front	pos	back	example	exampleVi	level	topic
+head	n	đầu	Touch your head.	Hãy chạm vào đầu.	A1	Cơ thể
+hair	n	tóc	Her hair is long.	Tóc cô ấy dài.	A1	Cơ thể
+eye	n	mắt	Close your eyes.	Hãy nhắm mắt lại.	A1	Cơ thể
+ear	n	tai	My ear hurts.	Tai tôi đau.	A1	Cơ thể
+nose	n	mũi	He has a small nose.	Anh ấy có mũi nhỏ.	A1	Cơ thể
+mouth	n	miệng	Open your mouth.	Hãy há miệng.	A1	Cơ thể
+tooth	n	răng	I brush my teeth.	Tôi đánh răng.	A1	Cơ thể
+face	n	khuôn mặt	She has a kind face.	Cô ấy có khuôn mặt hiền.	A1	Cơ thể
+hand	n	bàn tay	Wash your hands.	Hãy rửa tay.	A1	Cơ thể
+arm	n	cánh tay	He broke his arm.	Anh ấy gãy tay.	A1	Cơ thể
+leg	n	chân	My leg is tired.	Chân tôi mệt.	A1	Cơ thể
+foot	n	bàn chân	My foot is wet.	Bàn chân tôi ướt.	A1	Cơ thể
+finger	n	ngón tay	She pointed a finger.	Cô ấy chỉ một ngón tay.	A1	Cơ thể
+back	n	lưng	My back is sore.	Lưng tôi đau.	A1	Cơ thể
+stomach	n	dạ dày	His stomach is empty.	Dạ dày anh ấy trống.	A1	Cơ thể
+heart	n	tim	My heart is beating fast.	Tim tôi đập nhanh.	A1	Cơ thể
+blood	n	máu	The cut lost some blood.	Vết cắt mất một ít máu.	A2	Cơ thể
+bone	n	xương	A bone in my hand hurts.	Một khúc xương ở tay tôi đau.	A2	Cơ thể
+skin	n	da	Her skin is dry.	Da cô ấy khô.	A1	Cơ thể
+neck	n	cổ	He wore a scarf on his neck.	Anh ấy quàng khăn ở cổ.	A1	Cơ thể
+shirt	n	áo sơ mi	This shirt is white.	Áo sơ mi này màu trắng.	A1	Quần áo
+pants	n	quần	These pants are too long.	Quần này quá dài.	A1	Quần áo
+dress	n	váy	She wore a blue dress.	Cô ấy mặc váy xanh.	A1	Quần áo
+skirt	n	chân váy	The skirt is short.	Chân váy ngắn.	A1	Quần áo
+coat	n	áo khoác	Wear a coat.	Hãy mặc áo khoác.	A1	Quần áo
+jacket	n	áo jacket	His jacket is black.	Áo jacket của anh ấy màu đen.	A1	Quần áo
+hat	n	mũ	Put on your hat.	Hãy đội mũ.	A1	Quần áo
+shoe	n	giày	These shoes are new.	Đôi giày này mới.	A1	Quần áo
+sock	n	tất	I lost one sock.	Tôi mất một chiếc tất.	A1	Quần áo
+bag	n	túi	This bag is heavy.	Túi này nặng.	A1	Quần áo
+watch	n	đồng hồ đeo tay	My watch is slow.	Đồng hồ đeo tay tôi chậm.	A1	Quần áo
+glasses	n	kính	He needs glasses.	Anh ấy cần kính.	A1	Quần áo
+ring	n	nhẫn	The ring is gold.	Chiếc nhẫn bằng vàng.	A1	Quần áo
+button	n	cúc áo	A button fell off.	Một cúc áo rơi.	A2	Quần áo
+pocket	n	túi quần áo	The key is in my pocket.	Chìa khóa ở trong túi tôi.	A1	Quần áo
+uniform	n	đồng phục	Students wear a uniform.	Học sinh mặc đồng phục.	A2	Quần áo
+belt	n	thắt lưng	Tighten your belt.	Hãy thắt dây lưng.	A2	Quần áo
+tie	n	cà vạt	He wore a red tie.	Anh ấy đeo cà vạt đỏ.	A2	Quần áo
+boots	n	giày ống	These boots are for rain.	Đôi giày ống này dùng khi mưa.	A2	Quần áo
+scarf	n	khăn quàng	The scarf is warm.	Khăn quàng ấm.	A1	Quần áo
+room	n	phòng	This room is small.	Phòng này nhỏ.	A1	Nhà cửa
+door	n	cửa	Close the door.	Hãy đóng cửa.	A1	Nhà cửa
+window	n	cửa sổ	Open the window.	Hãy mở cửa sổ.	A1	Nhà cửa
+wall	n	bức tường	The wall is white.	Bức tường màu trắng.	A1	Nhà cửa
+floor	n	sàn nhà	The floor is clean.	Sàn nhà sạch.	A1	Nhà cửa
+roof	n	mái nhà	The roof is old.	Mái nhà cũ.	A2	Nhà cửa
+kitchen	n	nhà bếp	I cook in the kitchen.	Tôi nấu trong nhà bếp.	A1	Nhà cửa
+bathroom	n	phòng tắm	The bathroom is upstairs.	Phòng tắm ở trên lầu.	A1	Nhà cửa
+bedroom	n	phòng ngủ	My bedroom is quiet.	Phòng ngủ tôi yên.	A1	Nhà cửa
+garden	n	khu vườn	Flowers grow in the garden.	Hoa mọc trong vườn.	A1	Nhà cửa
+table	n	bàn	Put it on the table.	Để nó lên bàn.	A1	Nhà cửa
+chair	n	ghế	Sit on this chair.	Ngồi ghế này.	A1	Nhà cửa
+bed	n	giường	The bed is comfortable.	Giường thì thoải mái.	A1	Nhà cửa
+lamp	n	đèn	Turn on the lamp.	Hãy bật đèn.	A1	Nhà cửa
+key	n	chìa khóa	I lost my key.	Tôi mất chìa khóa.	A1	Nhà cửa
+mirror	n	gương	Look in the mirror.	Hãy nhìn vào gương.	A1	Nhà cửa
+cup	n	tách	The cup is empty.	Tách trống.	A1	Nhà cửa
+plate	n	đĩa	Wash the plate.	Hãy rửa đĩa.	A1	Nhà cửa
+knife	n	dao	Be careful with the knife.	Cẩn thận với dao.	A1	Nhà cửa
+fork	n	nĩa	Use a fork.	Hãy dùng nĩa.	A1	Nhà cửa
+happy	adj	vui	I am happy today.	Hôm nay tôi vui.	A1	Cảm xúc
+sad	adj	buồn	She looks sad.	Cô ấy trông buồn.	A1	Cảm xúc
+angry	adj	tức giận	He is angry.	Anh ấy đang tức.	A1	Cảm xúc
+afraid	adj	sợ	The child is afraid of dogs.	Đứa trẻ sợ chó.	A1	Cảm xúc
+tired	adj	mệt	I am tired after work.	Tôi mệt sau giờ làm.	A1	Cảm xúc
+bored	adj	chán	He is bored in class.	Anh ấy chán trong lớp.	A1	Cảm xúc
+excited	adj	hào hứng	We are excited about the trip.	Chúng tôi hào hứng về chuyến đi.	A1	Cảm xúc
+worried	adj	lo lắng	She is worried about the test.	Cô ấy lo về bài kiểm tra.	A1	Cảm xúc
+lonely	adj	cô đơn	He feels lonely.	Anh ấy cảm thấy cô đơn.	A2	Cảm xúc
+proud	adj	tự hào	I am proud of you.	Tôi tự hào về bạn.	A2	Cảm xúc
+surprised	adj	ngạc nhiên	I was surprised.	Tôi đã ngạc nhiên.	A1	Cảm xúc
+nervous	adj	hồi hộp	I get nervous before a talk.	Tôi hồi hộp trước khi nói.	A2	Cảm xúc
+calm	adj	bình tĩnh	Stay calm.	Hãy bình tĩnh.	A2	Cảm xúc
+kind	adj	tốt bụng	She is kind to everyone.	Cô ấy tốt với mọi người.	A1	Cảm xúc
+polite	adj	lịch sự	Be polite, please.	Hãy lịch sự.	A2	Cảm xúc
+rude	adj	thô lỗ	That comment was rude.	Câu đó thô lỗ.	A2	Cảm xúc
+brave	adj	dũng cảm	The firefighter is brave.	Lính cứu hỏa rất dũng cảm.	A2	Cảm xúc
+shy	adj	nhút nhát	The boy is shy.	Cậu bé nhút nhát.	A1	Cảm xúc
+jealous	adj	ghen tị	Don't be jealous.	Đừng ghen tị.	A2	Cảm xúc
+hope	v	hy vọng	I hope you are well.	Tôi hy vọng bạn khỏe.	A1	Cảm xúc
+teacher	n	giáo viên	My teacher is patient.	Giáo viên tôi kiên nhẫn.	A1	Trường học
+student	n	học sinh	The student asked a question.	Học sinh hỏi một câu.	A1	Trường học
+class	n	lớp học	Our class starts at eight.	Lớp chúng tôi bắt đầu lúc tám.	A1	Trường học
+book	n	sách	I read a book.	Tôi đọc một cuốn sách.	A1	Trường học
+pen	n	bút	This pen is blue.	Bút này màu xanh.	A1	Trường học
+pencil	n	bút chì	Sharpen the pencil.	Hãy gọt bút chì.	A1	Trường học
+paper	n	giấy	Write on the paper.	Hãy viết lên giấy.	A1	Trường học
+desk	n	bàn học	The desk is near the window.	Bàn học gần cửa sổ.	A1	Trường học
+board	n	bảng	Look at the board.	Hãy nhìn bảng.	A1	Trường học
+homework	n	bài tập về nhà	I finished my homework.	Tôi làm xong bài tập.	A1	Trường học
+test	n	bài kiểm tra	The test is tomorrow.	Bài kiểm tra là ngày mai.	A1	Trường học
+exam	n	kỳ thi	The exam was hard.	Kỳ thi khó.	A2	Trường học
+grade	n	điểm số	She got a good grade.	Cô ấy được điểm tốt.	A2	Trường học
+lesson	n	bài học	Today's lesson is short.	Bài học hôm nay ngắn.	A1	Trường học
+question	n	câu hỏi	That is a good question.	Đó là câu hỏi hay.	A1	Trường học
+answer	n	câu trả lời	I know the answer.	Tôi biết câu trả lời.	A1	Trường học
+library	n	thư viện	The library is quiet.	Thư viện yên tĩnh.	A1	Trường học
+dictionary	n	từ điển	Look it up in a dictionary.	Hãy tra từ điển.	A2	Trường học
+notebook	n	vở	Open your notebook.	Hãy mở vở.	A1	Trường học
+eraser	n	cục tẩy	I need an eraser.	Tôi cần cục tẩy.	A1	Trường học
+ruler	n	thước kẻ	Use a ruler to draw a line.	Hãy dùng thước để kẻ.	A1	Trường học
