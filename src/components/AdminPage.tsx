@@ -4,7 +4,9 @@ import {
   blankCard,
   blankLesson,
   changeAdminPin,
+  createAdminPin,
   deleteOverlayLesson,
+  hasAdminPin,
   isAdminUnlocked,
   lockAdmin,
   onDeckChange,
@@ -23,7 +25,9 @@ export function AdminPage({
   setProgress: (next: UserProgress | ((prev: UserProgress) => UserProgress)) => void;
 }) {
   const [unlocked, setUnlocked] = useState(() => isAdminUnlocked());
+  const [needsSetup, setNeedsSetup] = useState(() => !hasAdminPin());
   const [pin, setPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<Lesson | null>(null);
@@ -46,6 +50,24 @@ export function AdminPage({
       setPin("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Không vào được quản trị.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onCreatePin(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      if (pin !== confirmPin) throw new Error("Hai lần PIN chưa khớp.");
+      await createAdminPin(pin);
+      setNeedsSetup(false);
+      setUnlocked(true);
+      setPin("");
+      setConfirmPin("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không đặt được PIN quản trị.");
     } finally {
       setBusy(false);
     }
@@ -120,24 +142,59 @@ export function AdminPage({
     return (
       <section className="panel login-panel">
         <span className="badge">Quản trị</span>
-        <h2>Nhập PIN quản trị</h2>
-        <p className="meta">Khu vực sửa bài và từ. Không mở sẵn trên điện thoại — cần PIN riêng, không phải PIN học.</p>
-        <form className="login-form" onSubmit={(event) => void onUnlock(event)}>
-          <label>
-            PIN / mật khẩu quản trị
-            <input
-              type="password"
-              value={pin}
-              onChange={(event) => setPin(event.target.value)}
-              autoComplete="off"
-              inputMode="numeric"
-            />
-          </label>
-          {error && <p className="form-error">{error}</p>}
-          <button className="primary" disabled={busy || pin.length < 4}>
-            {busy ? "Đang mở…" : "Vào quản trị"}
-          </button>
-        </form>
+        {needsSetup ? (
+          <>
+            <h2>Tạo PIN quản trị</h2>
+            <p className="meta">Máy này chưa có PIN quản trị. Bạn đặt PIN riêng — không dùng PIN học, không có mã mặc định.</p>
+            <form className="login-form" onSubmit={(event) => void onCreatePin(event)}>
+              <label>
+                PIN / mật khẩu mới
+                <input
+                  type="password"
+                  value={pin}
+                  onChange={(event) => setPin(event.target.value)}
+                  autoComplete="new-password"
+                  inputMode="numeric"
+                />
+              </label>
+              <label>
+                Nhập lại PIN
+                <input
+                  type="password"
+                  value={confirmPin}
+                  onChange={(event) => setConfirmPin(event.target.value)}
+                  autoComplete="new-password"
+                  inputMode="numeric"
+                />
+              </label>
+              {error && <p className="form-error">{error}</p>}
+              <button className="primary" disabled={busy || pin.length < 4}>
+                {busy ? "Đang lưu…" : "Đặt PIN quản trị"}
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h2>Nhập PIN quản trị</h2>
+            <p className="meta">Khu vực sửa bài và từ. Không mở sẵn trên điện thoại — cần PIN riêng, không phải PIN học.</p>
+            <form className="login-form" onSubmit={(event) => void onUnlock(event)}>
+              <label>
+                PIN / mật khẩu quản trị
+                <input
+                  type="password"
+                  value={pin}
+                  onChange={(event) => setPin(event.target.value)}
+                  autoComplete="off"
+                  inputMode="numeric"
+                />
+              </label>
+              {error && <p className="form-error">{error}</p>}
+              <button className="primary" disabled={busy || pin.length < 4}>
+                {busy ? "Đang mở…" : "Vào quản trị"}
+              </button>
+            </form>
+          </>
+        )}
         <a className="back-link" href="#/">
           ← Về trang học
         </a>

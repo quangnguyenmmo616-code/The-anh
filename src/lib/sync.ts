@@ -1,3 +1,4 @@
+import { MAX_PROGRESS_BYTES } from "./limits";
 import type { UserProgress } from "./types";
 
 export async function pullRemoteProgress(): Promise<UserProgress | null> {
@@ -15,10 +16,12 @@ export async function pullRemoteProgress(): Promise<UserProgress | null> {
 export async function pushRemoteProgress(progress: UserProgress) {
   if (!navigator.onLine) return;
   try {
+    const body = JSON.stringify({ progress });
+    if (body.length > MAX_PROGRESS_BYTES) return;
     await fetch("/api/progress", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ progress }),
+      body,
     });
   } catch {
     /* offline or no backend yet */
