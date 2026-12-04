@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { AdminPage } from "./components/AdminPage";
 import { CardArt } from "./components/CardArt";
 import { InstallGuide } from "./components/InstallGuide";
 import { ProgressRing } from "./components/ProgressRing";
 import { clearSession, createAccount, currentAccountId, loadAccounts, loginAccount } from "./lib/accounts";
+import { lockAdmin, onDeckChange } from "./lib/admin";
 import { catalog, getLesson } from "./lib/catalog";
 import { parseDeckFile } from "./lib/importDeck";
 import { recordReview } from "./lib/progress";
 import { answersMatch, PASS_SCORE } from "./lib/quiz";
 import { studyReminders } from "./lib/reminders";
 import { reviewCard } from "./lib/srs";
-import { localSimilarity, recognizeOnce, recorderMime, rmsOfBlob, speakUs } from "./lib/speak";
+import { localSimilarity, recognizeOnce, recorderMime, rmsOfBlob, speakUs, unlockSpeech } from "./lib/speak";
 import { buildQueue, formatMinutes, lessonGate, lessonStats, overallStats } from "./lib/stats";
 import { addStudyTime, loadProgress, saveProgress } from "./lib/storage";
 import { pullRemoteProgress, pushRemoteProgress } from "./lib/sync";
@@ -56,6 +58,7 @@ export function App() {
     const id = currentAccountId();
     return id ? loadProgress(id) : loadProgress("anon");
   });
+  const [, setDeckRev] = useState(0);
   const [online, setOnline] = useState(() => navigator.onLine);
 
   useEffect(() => {
@@ -63,9 +66,16 @@ export function App() {
     const off = () => setOnline(false);
     window.addEventListener("online", on);
     window.addEventListener("offline", off);
+    const stopDeck = onDeckChange(() => setDeckRev((value) => value + 1));
+    try {
+      window.speechSynthesis?.getVoices();
+    } catch {
+      /* ignore */
+    }
     return () => {
       window.removeEventListener("online", on);
       window.removeEventListener("offline", off);
+      stopDeck();
     };
   }, []);
 
@@ -120,6 +130,7 @@ export function App() {
         <button
           className="chip"
           onClick={() => {
+            lockAdmin();
             clearSession();
             setAccount(null);
           }}
@@ -140,6 +151,8 @@ export function App() {
         <SpeakPage progress={progress} setProgress={setProgress} lessonId={lessonId} />
       ) : page === "lich-su" ? (
         <HistoryPage progress={progress} />
+      ) : page === "quan-tri" ? (
+        <AdminPage progress={progress} setProgress={setProgress} />
       ) : (
         <HomePage progress={progress} setProgress={setProgress} overall={overall} reminders={reminders} />
       )}
@@ -433,6 +446,10 @@ function HomePage({
         />
       </label>
       {importMsg && <p className="meta" style={{ textAlign: "center" }}>{importMsg}</p>}
+      <p className="meta" style={{ textAlign: "center", marginTop: 8 }}>
+        <a href="#/quan-tri">Quản trị bài học</a>
+        <span> · cần PIN quản trị, không phải PIN học</span>
+      </p>
     </>
   );
 }
@@ -651,6 +668,16 @@ function StudyPage({
       <div className="progress" style={{ marginBottom: 14 }}>
         <span style={{ width: `${(index / Math.max(1, queue.length)) * 100}%` }} />
       </div>
+      <button
+        className="ghost"
+        type="button"
+        onClick={() => {
+          unlockSpeech();
+          void speakUs(card.front).catch(() => undefined);
+        }}
+      >
+        Nghe mẫu US English
+      </button>
       <button
         className={`flip-card ${flipped ? "flipped" : ""}`}
         onClick={() => setFlipped(true)}
@@ -1017,6 +1044,7 @@ function SpeakPage({
   }
 
   async function playModel() {
+    unlockSpeech();
     setStatus("Đang phát mẫu giọng Mỹ…");
     try {
       expectedMs.current = await speakUs(card.front);

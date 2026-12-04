@@ -1,0 +1,153 @@
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || "playwright");
+
+const BASE = process.env.APP_URL || "http://127.0.0.1:5173/";
+
+const UAS = [
+  {
+    name: "iPhone Safari",
+    userAgent:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1",
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  },
+  {
+    name: "Android Chrome",
+    userAgent:
+      "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36",
+    viewport: { width: 412, height: 915 },
+    isMobile: true,
+    hasTouch: true,
+  },
+];
+
+function spySpeech(page) {
+  return page.evaluate(() => {
+    const synth = window.speechSynthesis;
+    const speaks = [];
+    window.__speakLog = speaks;
+    const origSpeak = synth.speak.bind(synth);
+    const origCancel = synth.cancel.bind(synth);
+    const origResume = synth.resume.bind(synth);
+    synth.cancel = () => {
+      speaks.push("cancel");
+      origCancel();
+    };
+    synth.resume = () => {
+      speaks.push("resume");
+      origResume();
+    };
+    synth.speak = (uttered) => {
+      speaks.push(`speak:${uttered.text}:${uttered.lang}`);
+      origSpeak(uttered);
+    };
+  });
+}
+
+function assertSpoke(uaName, log) {
+  const spoke = log.find((item) => String(item).startsWith("speak:") && !String(item).startsWith("speak: "));
+  if (!log.includes("cancel") || !log.includes("resume")) {
+    throw new Error(`${uaName}: missing cancel/resume unlock. log=${JSON.stringify(log)}`);
+  }
+  if (!spoke || !/en-US/.test(spoke)) {
+    throw new Error(`${uaName}: did not speak en-US sample. log=${JSON.stringify(log)}`);
+  }
+  return spoke;
+}
+
+async function loginLearner(page) {
+  await page.goto(BASE);
+  await page.getByRole("button", { name: "Tạo mới" }).click();
+  await page.locator('input[type="password"]').fill("1234");
+  await page.getByRole("button", { name: "Vào học" }).click();
+  await page.getByRole("heading", { name: "Bạn đã học được gì?" }).waitFor();
+}
+
+async function runUa(browser, ua) {
+  const context = await browser.newContext({
+    userAgent: ua.userAgent,
+    viewport: ua.viewport,
+    isMobile: ua.isMobile,
+    hasTouch: ua.hasTouch,
+  });
+  const page = await context.newPage();
+
+  await page.goto(`${BASE}#/quan-tri`);
+  await page.getByRole("heading", { name: "Đăng nhập để học" }).waitFor();
+  if (await page.getByRole("heading", { name: "Nhập PIN quản trị" }).count()) {
+    throw new Error(`${ua.name}: admin opened without a learner login`);
+  }
+
+  await loginLearner(page);
+  await spySpeech(page);
+
+  await page.getByRole("link", { name: "Nói", exact: true }).click();
+  await page.getByRole("button", { name: "Nghe mẫu US English" }).click();
+  await page.waitForTimeout(200);
+  const speakLog = await page.evaluate(() => window.__speakLog);
+  const spoke = assertSpoke(`${ua.name} speak tab`, speakLog);
+
+  await page.goto(`${BASE}#/`);
+  await page.getByRole("heading", { name: "Bạn đã học được gì?" }).waitFor();
+  await page.locator(".lesson-list a.lesson-card").first().click();
+  await page.getByRole("button", { name: "Bắt đầu học" }).click();
+  await spySpeech(page);
+  await page.getByRole("button", { name: "Nghe mẫu US English" }).click();
+  await page.waitForTimeout(200);
+  const studyLog = await page.evaluate(() => window.__speakLog);
+  assertSpoke(`${ua.name} study`, studyLog);
+
+  await page.goto(`${BASE}#/quan-tri`);
+  await page.getByRole("heading", { name: "Nhập PIN quản trị" }).waitFor();
+  await page.locator('input[type="password"]').fill("0000");
+  await page.getByRole("button", { name: "Vào quản trị" }).click();
+  await page.getByText("PIN quản trị chưa đúng.").waitFor();
+  await page.locator('input[type="password"]').fill("246810");
+  await page.getByRole("button", { name: "Vào quản trị" }).click();
+  await page.getByRole("button", { name: "Thêm bài mới" }).waitFor();
+
+  await page.getByRole("button", { name: "Thêm bài mới" }).click();
+  await page.getByText("Tên tiếng Việt").waitFor();
+  await page.locator("label:has-text('Tên tiếng Việt') input").fill("Bài kiểm thử");
+  await page.locator("label:has-text('Tiếng Anh') input").first().fill("Verify");
+  await page.locator("label:has-text('Nghĩa tiếng Việt') input").fill("Xác minh");
+  await page.getByRole("button", { name: "← Danh sách bài" }).click();
+  await page.getByRole("heading", { name: "Bài kiểm thử" }).waitFor();
+
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page
+    .locator("article.lesson-card")
+    .filter({ has: page.getByRole("heading", { name: "Bài kiểm thử" }) })
+    .getByRole("button", { name: "Xóa" })
+    .click();
+  await page.getByRole("heading", { name: "Bài kiểm thử" }).waitFor({ state: "detached" });
+
+  await page.getByRole("button", { name: "Đăng xuất quản trị" }).click();
+  await page.getByRole("heading", { name: "Nhập PIN quản trị" }).waitFor();
+
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await page.getByRole("button", { name: "Tạo mới" }).waitFor();
+  await page.goto(`${BASE}#/quan-tri`);
+  if (await page.getByRole("button", { name: "Thêm bài mới" }).count()) {
+    throw new Error(`${ua.name}: admin stayed open after learner logout`);
+  }
+
+  await context.close();
+  return { ua: ua.name, spoke, speakLog, studyLog };
+}
+
+const browser = await chromium.launch({
+  headless: true,
+  executablePath: process.env.CHROME_PATH || "/usr/bin/google-chrome-stable",
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+try {
+  const results = [];
+  for (const ua of UAS) results.push(await runUa(browser, ua));
+  console.log(JSON.stringify({ ok: true, results }, null, 2));
+} finally {
+  await browser.close();
+}

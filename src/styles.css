@@ -801,6 +801,19 @@ button {
   border-radius: 16px;
 }
 
+.admin-row {
+  display: grid;
+  gap: 8px;
+  align-content: center;
+}
+
+.panel label {
+  display: block;
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 .install-card {
   background: var(--card);
   border: 1px solid var(--line);
