@@ -17,7 +17,8 @@ import { buildQueue, formatMinutes, lessonGate, lessonStats, overallStats } from
 import { addStudyTime, loadProgress, saveProgress } from "./lib/storage";
 import { lessonsFromWarehouse, mergeIntoWarehouse } from "./lib/warehouse";
 import { pullRemoteProgress, pushRemoteProgress } from "./lib/sync";
-import type { ConfuseNote, LocalAccount, Rating, UserProgress } from "./lib/types";
+import type { ConfuseNote, Flashcard, LocalAccount, Rating, UserProgress } from "./lib/types";
+import { cardWord, formatPos } from "./lib/vocab";
 
 function useHash() {
   const [hash, setHash] = useState(() => window.location.hash.replace(/^#/, "") || "/");
@@ -31,6 +32,41 @@ function useHash() {
 
 function go(path: string) {
   window.location.hash = path;
+}
+
+function ListenButton({ text, label }: { text: string; label: string }) {
+  if (!text.trim()) return null;
+  return (
+    <button
+      type="button"
+      className="listen"
+      onClick={(event) => {
+        event.stopPropagation();
+        unlockSpeech();
+        void speakUs(text).catch(() => undefined);
+      }}
+    >
+      {label}
+    </button>
+  );
+}
+
+function StudyFront({ card }: { card: Flashcard }) {
+  const word = cardWord(card);
+  const pos = formatPos(card.pos);
+  return (
+    <div className="face">
+      <CardArt card={card} size="lg" alt={word || "minh họa"} />
+      <div className="hint">Mặt trước · tiếng Anh</div>
+      <h2 className="en">{word || "—"}</h2>
+      {pos ? <p className="pos-tag">{pos}</p> : null}
+      {card.phonetic ? <p className="phonetic">{card.phonetic}</p> : null}
+      <div className="listen-row">
+        <ListenButton text={word} label="Nghe từ (US)" />
+        {card.example && card.example !== word ? <ListenButton text={card.example} label="Nghe ví dụ" /> : null}
+      </div>
+    </div>
+  );
 }
 
 function ConfuseBox({ note }: { note: ConfuseNote }) {
@@ -360,10 +396,10 @@ function HomePage({
       ) : (
         <div className="word-list">
           {overall.knownCards.map((card) => (
-            <span key={card.id} className="word-chip">
-              <CardArt card={card} size="sm" alt="" />
-              {card.front} · {card.back}
-            </span>
+              <span key={card.id} className="word-chip">
+                <CardArt card={card} size="sm" alt="" />
+                {cardWord(card)} · {card.back}
+              </span>
           ))}
         </div>
       )}
@@ -683,40 +719,28 @@ function StudyPage({
       <div className="progress" style={{ marginBottom: 14 }}>
         <span style={{ width: `${(index / Math.max(1, queue.length)) * 100}%` }} />
       </div>
-      <button
-        className="ghost"
-        type="button"
-        onClick={() => {
-          unlockSpeech();
-          void speakUs(card.front).catch(() => undefined);
+      <div
+        className={`flip-card ${flipped ? "flipped" : ""}`}
+        role="button"
+        tabIndex={0}
+        onClick={() => setFlipped(true)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            setFlipped(true);
+          }
         }}
       >
-        Nghe mẫu US English
-      </button>
-      <button
-        className={`flip-card ${flipped ? "flipped" : ""}`}
-        onClick={() => setFlipped(true)}
-        style={{ width: "100%", background: "transparent", padding: 0, border: 0 }}
-      >
         <div className="flip-inner">
-          <div className="face">
-            <CardArt card={card} size="lg" alt="" />
-            <div className="hint">Tiếng Anh</div>
-            <h2 className="en">{card.front}</h2>
-            <p className="phonetic">{card.phonetic}</p>
-          </div>
+          <StudyFront card={card} />
           <div className="face back">
-            <CardArt card={card} size="md" alt="" />
-            <div className="hint">Nghĩa tiếng Việt</div>
+            <div className="hint">Mặt sau · tiếng Việt</div>
             <p className="vi">{card.back}</p>
-            <p className="example">
-              {card.example}
-              <em>{card.exampleVi}</em>
-            </p>
+            {card.exampleVi ? <p className="example">{card.exampleVi}</p> : null}
             {card.confuse ? <ConfuseBox note={card.confuse} /> : null}
           </div>
         </div>
-      </button>
+      </div>
       {flipped ? (
         <div className="rates">
           <button className="rate again" onClick={() => rate("again")}>

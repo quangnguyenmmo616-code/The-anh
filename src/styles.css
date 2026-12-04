@@ -536,6 +536,12 @@ button {
 
 .flip-card {
   perspective: 1200px;
+  width: 100%;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  text-align: inherit;
+  color: inherit;
 }
 
 .flip-inner {
@@ -552,6 +558,8 @@ button {
 .face {
   position: relative;
   min-height: 400px;
+  transform: rotateY(0deg);
+  -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   background: var(--card);
   border: 1px solid var(--line);
@@ -562,6 +570,7 @@ button {
   flex-direction: column;
   justify-content: center;
   text-align: center;
+  color: var(--ink);
 }
 
 .face.back {
@@ -598,6 +607,35 @@ button {
   font-size: clamp(32px, 8vw, 46px);
   margin: 0;
   letter-spacing: -0.03em;
+  color: var(--ink);
+  transform: translateZ(1px);
+}
+
+.pos-tag {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.listen-row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 14px 0 0;
+}
+
+.listen {
+  border: 1px solid rgba(31, 92, 77, 0.28);
+  background: var(--leaf);
+  color: var(--forest);
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-weight: 600;
 }
 
 .phonetic {

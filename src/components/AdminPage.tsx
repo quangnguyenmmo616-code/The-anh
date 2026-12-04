@@ -228,11 +228,15 @@ export function AdminPage({ progress }: { progress: UserProgress }) {
               <input className="type-input" value={card.front} onChange={(event) => saveCard(editing, index, { front: event.target.value })} />
             </label>
             <label>
+              Loại từ (n, v, adj…)
+              <input className="type-input" value={card.pos || ""} onChange={(event) => saveCard(editing, index, { pos: event.target.value })} />
+            </label>
+            <label>
               Nghĩa tiếng Việt
               <input className="type-input" value={card.back} onChange={(event) => saveCard(editing, index, { back: event.target.value })} />
             </label>
             <label>
-              Phiên âm
+              Phiên âm IPA
               <input className="type-input" value={card.phonetic} onChange={(event) => saveCard(editing, index, { phonetic: event.target.value })} />
             </label>
             <label>

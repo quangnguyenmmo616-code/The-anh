@@ -9,8 +9,12 @@
       "blurb": "Định dạng JSON để nhập thẻ.",
       "cards": [
         {
+          "word": "Welcome",
           "front": "Welcome",
+          "pos": "int",
+          "ipa": "/ˈwelkəm/",
           "phonetic": "/ˈwelkəm/",
+          "vi": "Chào mừng",
           "back": "Chào mừng",
           "example": "Welcome to class.",
           "exampleVi": "Chào mừng đến lớp học.",
