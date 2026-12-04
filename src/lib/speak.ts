@@ -2,7 +2,7 @@ export function pickUsVoice(voices: SpeechSynthesisVoice[]) {
   const us = voices.filter((voice) => /en-US/i.test(voice.lang) || /United States/i.test(voice.name));
   const preferred =
     us.find((voice) => /natural|neural|enhanced|google/i.test(voice.name)) ||
-    us.find((voice) => /female|samantha|jenny|aria/i.test(voice.name)) ||
+    us.find((voice) => /female|samantha|jenny|aria|siri/i.test(voice.name)) ||
     us[0];
   return preferred || voices.find((voice) => /^en(-|$)/i.test(voice.lang)) || null;
 }
@@ -19,32 +19,129 @@ export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
   });
 }
 
-export async function speakUs(text: string): Promise<number> {
+/** Call from the same tap as playback. Unlocks iOS Safari / Chrome Android audio + speech. */
+export function unlockSpeech() {
   const synth = window.speechSynthesis;
-  if (!synth) throw new Error("Máy này không đọc được tiếng Anh mẫu.");
-  synth.cancel();
-  const voices = await loadVoices();
-  const voice = pickUsVoice(voices);
-  const uttered = new SpeechSynthesisUtterance(text);
+  if (synth) {
+    try {
+      synth.resume();
+    } catch {
+      /* ignore */
+    }
+    try {
+      const warm = new SpeechSynthesisUtterance(" ");
+      warm.volume = 0;
+      warm.rate = 1;
+      warm.lang = "en-US";
+      synth.speak(warm);
+      synth.cancel();
+    } catch {
+      /* ignore */
+    }
+  }
+  try {
+    const Ctor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    const ctx = new Ctor();
+    void ctx.resume();
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ctx.destination);
+    src.start(0);
+    window.setTimeout(() => void ctx.close(), 250);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Speak US English immediately in the user-gesture stack.
+ * Do not await voices first — that drops the iOS tap unlock.
+ */
+export function speakUs(text: string): Promise<number> {
+  const synth = window.speechSynthesis;
+  if (!synth) return Promise.reject(new Error("Máy này không đọc được tiếng Anh mẫu."));
+  const word = text.trim();
+  if (!word) return Promise.reject(new Error("Không có từ để đọc."));
+
+  try {
+    synth.cancel();
+  } catch {
+    /* ignore */
+  }
+  try {
+    synth.resume();
+  } catch {
+    /* ignore */
+  }
+
+  const uttered = new SpeechSynthesisUtterance(word);
   uttered.lang = "en-US";
-  uttered.rate = 0.92;
+  uttered.rate = 0.9;
   uttered.pitch = 1;
+  uttered.volume = 1;
+  const voice = pickUsVoice(synth.getVoices());
   if (voice) uttered.voice = voice;
+
   const started = Date.now();
+  const estimated = Math.max(800, Math.min(4000, word.split(/\s+/).length * 520));
+
   return new Promise((resolve, reject) => {
-    uttered.onend = () => resolve(Math.max(400, Date.now() - started));
-    uttered.onerror = () => reject(new Error("Không phát được mẫu giọng Mỹ."));
-    synth.speak(uttered);
+    let settled = false;
+    const finish = (ok: boolean, message?: string) => {
+      if (settled) return;
+      settled = true;
+      if (ok) resolve(Math.max(400, Date.now() - started));
+      else reject(new Error(message || "Không phát được mẫu giọng Mỹ."));
+    };
+
+    uttered.onend = () => finish(true);
+    uttered.onerror = (event) => {
+      const err = (event as SpeechSynthesisErrorEvent).error;
+      if (err === "interrupted" || err === "canceled") {
+        finish(Date.now() - started > 180);
+        return;
+      }
+      finish(false);
+    };
+
+    try {
+      synth.speak(uttered);
+    } catch {
+      finish(false);
+      return;
+    }
+
+    // Chrome Android / iOS often leave the synth paused until resume after speak().
+    requestAnimationFrame(() => {
+      try {
+        synth.resume();
+      } catch {
+        /* ignore */
+      }
+    });
+    window.setTimeout(() => {
+      try {
+        synth.resume();
+      } catch {
+        /* ignore */
+      }
+    }, 60);
+
+    window.setTimeout(() => finish(true), estimated + 900);
   });
 }
 
 export function recorderMime() {
-  const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+  const types = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg", "audio/aac"];
   return types.find((type) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(type));
 }
 
 export async function rmsOfBlob(blob: Blob) {
-  const ctx = new AudioContext();
+  const Ctor = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return { rms: 0.02, durationMs: 800 };
+  const ctx = new Ctor();
   try {
     const buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
     const data = buffer.getChannelData(0);
