@@ -77,7 +77,7 @@ export function isLessonUnlocked(state: UserProgress, lesson: Lesson) {
 
 export function lessonGate(state: UserProgress, lesson: Lesson) {
   if (state.pendingQuiz && state.pendingQuiz.lessonId !== lesson.id) {
-    return { ok: false, reason: "Hãy làm bài kiểm tra 20 thẻ trước khi sang bài khác." };
+    return { ok: false, reason: `Hãy làm bài kiểm tra ${CHECKPOINT_EVERY} thẻ trước khi sang bài khác.` };
   }
   if (!isLessonUnlocked(state, lesson)) {
     return { ok: false, reason: "Học và đạt bài kiểm tra bài trước để mở khóa." };

@@ -236,9 +236,29 @@ button {
   padding: 3px 8px;
 }
 
+.badge.a1 {
+  background: var(--leaf);
+  color: var(--forest-2);
+}
+
 .badge.a2 {
   background: var(--gold);
   color: #7c2d12;
+}
+
+.badge.b1 {
+  background: #dbe7ff;
+  color: #1d4ed8;
+}
+
+.badge.b2 {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.badge.c1 {
+  background: #fce7f3;
+  color: #9d174d;
 }
 
 .lesson-card h4 {

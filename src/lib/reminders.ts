@@ -1,5 +1,6 @@
 import { catalog } from "./catalog";
-import { DAILY_GOAL_MS, PASS_SCORE, type UserProgress } from "./types";
+import { CHECKPOINT_EVERY, PASS_SCORE } from "./cefr";
+import { DAILY_GOAL_MS, type UserProgress } from "./types";
 import { lessonStats, overallStats } from "./stats";
 
 export type Reminder = {
@@ -21,8 +22,8 @@ export function studyReminders(progress: UserProgress, now = Date.now()): Remind
     items.push({
       id: "quiz",
       level: "block",
-      title: "Bài kiểm tra 20 thẻ đang chờ",
-      body: `Làm bài kiểm tra ${lesson?.titleVi ?? ""} và đạt ${PASS_SCORE}/20 trước khi học bài khác.`,
+      title: `Bài kiểm tra ${CHECKPOINT_EVERY} thẻ đang chờ`,
+      body: `Làm bài kiểm tra ${lesson?.titleVi ?? ""} và đạt ${PASS_SCORE}/${CHECKPOINT_EVERY} trước khi học bài khác.`,
     });
   }
 

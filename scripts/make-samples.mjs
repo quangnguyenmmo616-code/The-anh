@@ -3,9 +3,9 @@ import * as XLSX from "xlsx";
 
 const rows = [
   ["front", "back", "phonetic", "example", "exampleVi", "image"],
-  ["Welcome", "Chào mừng", "/ˈwelkəm/", "Welcome to class.", "Chào mừng đến lớp học.", "ill:welcome"],
-  ["Open", "Mở", "/ˈəʊpən/", "Open the file.", "Hãy mở tệp.", "ill:open"],
-  ["Save", "Lưu", "/seɪv/", "Save your work.", "Hãy lưu bài.", "ill:save"],
+  ["Welcome", "Chào mừng", "/ˈwelkəm/", "Welcome to class.", "Chào mừng đến lớp học.", "photo:welcome"],
+  ["Open", "Mở", "/ˈoʊpən/", "Open the file.", "Hãy mở tệp.", "photo:open"],
+  ["Save", "Lưu", "/seɪv/", "Save your work.", "Hãy lưu bài.", "photo:save"],
 ];
 const sheet = XLSX.utils.aoa_to_sheet(rows);
 const book = XLSX.utils.book_new();

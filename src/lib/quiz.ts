@@ -1,6 +1,7 @@
-import { CHECKPOINT_EVERY, PASS_SCORE, type Flashcard, type QuizItem } from "./types";
+import { CHECKPOINT_EVERY, PASS_SCORE, passScoreFor } from "./cefr";
+import type { Flashcard, QuizItem } from "./types";
 
-export { CHECKPOINT_EVERY, PASS_SCORE };
+export { CHECKPOINT_EVERY, PASS_SCORE, passScoreFor };
 
 function hash(text: string) {
   let h = 2166136261;
