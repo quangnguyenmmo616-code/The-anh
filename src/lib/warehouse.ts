@@ -3,6 +3,7 @@ import { confuseNote } from "../data/confuse";
 import { CEFR_LEVELS, CHECKPOINT_EVERY, PASS_SCORE, parseCefr, type CefrLevel } from "./cefr";
 import { persistCardImage } from "./pictures";
 import type { Flashcard, Lesson, WarehouseCard } from "./types";
+import { hydrateVocab, isPosTag } from "./vocab";
 
 const KEY = "the-anh:warehouse:v1";
 const MIGRATED = "the-anh:warehouse-migrated:v1";
@@ -34,7 +35,11 @@ export function loadWarehouse(): WarehouseCard[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as WarehouseCard[];
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((card) => card && typeof card.front === "string");
+    return parsed.filter((card) => {
+      if (!card || typeof card !== "object") return false;
+      const row = card as WarehouseCard & { word?: string };
+      return typeof row.front === "string" || typeof row.word === "string";
+    });
   } catch {
     return [];
   }
@@ -64,17 +69,20 @@ function slugId(front: string) {
 }
 
 export function normalizeCard(card: WarehouseCard): WarehouseCard {
-  const id = card.id || `kho-${slugId(card.front)}-${Math.abs(hashCode(wordKey(card.front) || String(Date.now())))}`;
+  const vocab = hydrateVocab(card as unknown as Record<string, unknown>);
+  const front = vocab.front;
+  const id = card.id || `kho-${slugId(front)}-${Math.abs(hashCode(wordKey(front) || String(Date.now())))}`;
   return {
     ...card,
     id,
     level: parseCefr(card.level),
-    front: card.front.trim(),
-    back: (card.back || "").trim(),
-    phonetic: card.phonetic || "",
-    example: card.example || card.front.trim(),
-    exampleVi: card.exampleVi || (card.back || "").trim(),
-    image: persistCardImage(card.image, card.front, id),
+    front,
+    pos: vocab.pos || card.pos || "",
+    back: vocab.back,
+    phonetic: vocab.phonetic,
+    example: vocab.example || front,
+    exampleVi: vocab.exampleVi || vocab.back,
+    image: persistCardImage(card.image, front, id),
   };
 }
 
@@ -92,7 +100,7 @@ export function mergeUnique(existing: WarehouseCard[], incoming: WarehouseCard[]
   for (const raw of incoming) {
     const card = normalizeCard(raw);
     const key = wordKey(card.front);
-    if (!key) continue;
+    if (!key || isPosTag(card.front)) continue;
     if (seen.has(key)) {
       skipped += 1;
       continue;
@@ -205,6 +213,7 @@ export function blankWarehouseCard(level: CefrLevel = "A1"): WarehouseCard {
     id,
     lessonId: "",
     front: "",
+    pos: "",
     phonetic: "",
     back: "",
     example: "",

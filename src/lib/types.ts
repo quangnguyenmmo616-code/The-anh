@@ -20,6 +20,7 @@ export type Flashcard = {
   id: string;
   lessonId: string;
   front: string;
+  pos: string;
   phonetic: string;
   back: string;
   example: string;
