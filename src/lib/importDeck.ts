@@ -1,3 +1,4 @@
+import { parseCefr, type CefrLevel, CEFR_LEVELS } from "./cefr";
 import { persistCardImage } from "./pictures";
 import type { Flashcard, Lesson, WarehouseCard } from "./types";
 
@@ -23,7 +24,7 @@ type LooseLesson = {
   titleVi?: string;
   title?: string;
   titleEn?: string;
-  level?: "A1" | "A2";
+  level?: CefrLevel;
   topic?: string;
   blurb?: string;
   cards?: LooseCard[];
@@ -86,25 +87,22 @@ function toLesson(raw: LooseLesson, fallbackTitle: string, index: number): Lesso
     number: index + 1,
     titleVi,
     titleEn: raw.titleEn || titleVi,
-    level: raw.level === "A2" ? "A2" : "A1",
+    level: parseCefr(raw.level || "", "A1"),
     topic: raw.topic || "Nhập từ tệp",
     blurb: raw.blurb || `${cards.length} thẻ từ tệp của bạn.`,
     cards,
   };
 }
 
-export function parseLevel(value: string, fallback: "A1" | "A2" = "A1"): "A1" | "A2" {
-  const text = value.toUpperCase();
-  if (text.includes("A2")) return "A2";
-  if (text.includes("A1")) return "A1";
-  return fallback;
+export function parseLevel(value: string, fallback: CefrLevel = "A1"): CefrLevel {
+  return parseCefr(value, fallback);
 }
 
 export function warehouseCardsFromLessons(lessons: Lesson[]): WarehouseCard[] {
   return lessons.flatMap((lesson) =>
     lesson.cards.map((card) => ({
       ...card,
-      level: lesson.level === "A2" ? "A2" : "A1",
+      level: parseCefr(lesson.level),
     })),
   );
 }
@@ -143,7 +141,7 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
   const levelCol = hasHeader ? findCol(headerKeys, LEVEL_HEADERS) : -1;
   const sheetLevel = parseLevel(sheetTitle);
 
-  const groups: { A1: LooseCard[]; A2: LooseCard[] } = { A1: [], A2: [] };
+  const groups = Object.fromEntries(CEFR_LEVELS.map((level) => [level, [] as LooseCard[]])) as Record<CefrLevel, LooseCard[]>;
   for (const row of body) {
     const card: LooseCard = {
       front: row[frontCol],
@@ -158,7 +156,7 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
     const level = parseLevel(levelCol >= 0 ? row[levelCol] : "", parseLevel(lessonHint, sheetLevel));
     groups[level].push(card);
   }
-  return (["A1", "A2"] as const)
+  return CEFR_LEVELS
     .map((level, index) => toLesson({ titleVi: `Kho ${level}`, level, cards: groups[level] }, `Kho ${level}`, index))
     .filter((lesson): lesson is Lesson => Boolean(lesson));
 }

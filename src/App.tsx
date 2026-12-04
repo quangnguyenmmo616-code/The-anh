@@ -8,7 +8,8 @@ import { lockAdmin, onDeckChange } from "./lib/admin";
 import { catalog, getLesson } from "./lib/catalog";
 import { parseDeckFile, warehouseCardsFromLessons } from "./lib/importDeck";
 import { recordReview } from "./lib/progress";
-import { answersMatch, PASS_SCORE } from "./lib/quiz";
+import { levelClass } from "./lib/cefr";
+import { answersMatch, CHECKPOINT_EVERY, PASS_SCORE, passScoreFor } from "./lib/quiz";
 import { studyReminders } from "./lib/reminders";
 import { reviewCard } from "./lib/srs";
 import { localSimilarity, recognizeOnce, recorderMime, rmsOfBlob, speakUs, unlockSpeech } from "./lib/speak";
@@ -305,7 +306,7 @@ function HomePage({
       const lessonCount = lessonsFromWarehouse().length;
       setProgress((prev) => (prev.importedLessons.length ? { ...prev, importedLessons: [], updatedAt: Date.now() } : prev));
       setImportMsg(
-        `Đã thêm ${added} từ mới, bỏ ${skipped} trùng (không phân biệt hoa thường) từ “${file.name}”. Kho ${total} từ · ${lessonCount} bài (20 từ/bài, kiểm tra 16/20).`,
+        `Đã thêm ${added} từ mới, bỏ ${skipped} trùng (không phân biệt hoa thường) từ “${file.name}”. Kho ${total} từ · ${lessonCount} bài (${CHECKPOINT_EVERY} từ/bài, kiểm tra ${PASS_SCORE}/${CHECKPOINT_EVERY}).`,
       );
     } catch (error) {
       setImportMsg(error instanceof Error ? `Không nhập được: ${error.message}` : "Không nhập được tệp này.");
@@ -322,14 +323,16 @@ function HomePage({
       ))}
       {progress.pendingQuiz && (
         <button className="primary" onClick={() => go("/kiem-tra")}>
-          Làm bài kiểm tra 20 thẻ
+          Làm bài kiểm tra {CHECKPOINT_EVERY} thẻ
         </button>
       )}
       <InstallGuide />
       <section className="hero">
         <p className="lead">Xin chào, {loadAccounts().find((item) => item.id === currentAccountId())?.name ?? "bạn"}</p>
         <h2>Bạn đã học được gì?</h2>
-        <p className="lead">Kho từ do bạn nhập (Excel/PDF). App lọc trùng và chia bài 20 từ theo A1/A2.</p>
+        <p className="lead">
+          Kho ~3000 từ tiếng Anh Mỹ theo CEFR, 10 từ/bài, ảnh thật. Excel/PDF là kho thêm — lọc trùng rồi chia bài {CHECKPOINT_EVERY} từ (A1→C1).
+        </p>
         <div className="stats">
           <div className="stat">
             <b>{overall.mastery}%</b>
@@ -353,7 +356,7 @@ function HomePage({
         <span>{overall.known} từ</span>
       </div>
       {overall.knownCards.length === 0 ? (
-        <p className="empty">Chưa thuộc từ nào. Học 20 thẻ rồi làm bài kiểm tra.</p>
+        <p className="empty">Chưa thuộc từ nào. Học {CHECKPOINT_EVERY} thẻ rồi làm bài kiểm tra.</p>
       ) : (
         <div className="word-list">
           {overall.knownCards.map((card) => (
@@ -385,7 +388,7 @@ function HomePage({
       <div className="section-title">
         <h3>Bài học</h3>
         <span>
-          {overall.total} từ · {overall.remaining} còn lại · {progress.reviewBatch.length}/20 tới kiểm tra
+          {overall.total} từ · {overall.remaining} còn lại · {progress.reviewBatch.length}/{CHECKPOINT_EVERY} tới kiểm tra
         </span>
       </div>
       <input
@@ -396,7 +399,7 @@ function HomePage({
         aria-label="Tìm bài hoặc từ"
       />
       {lessons.length === 0 ? (
-        <p className="empty">Chưa có từ trong kho. Nhập Excel hoặc PDF bên dưới — trùng sẽ bị bỏ, rồi chia bài 20 từ.</p>
+        <p className="empty">Chưa có từ trong kho. Nhập Excel hoặc PDF bên dưới — trùng sẽ bị bỏ, rồi chia bài {CHECKPOINT_EVERY} từ.</p>
       ) : visibleLessons.length === 0 ? (
         <p className="empty">Không thấy bài nào khớp.</p>
       ) : null}
@@ -420,7 +423,7 @@ function HomePage({
             >
               <div>
                 <div className="kicker">
-                  <span className={`badge ${lesson.level === "A2" ? "a2" : ""}`}>
+                  <span className={`badge ${levelClass(lesson.level)}`}>
                     Bài {lesson.number} · {lesson.level}
                   </span>
                   <span className="badge">{passed ? "Đã đạt kiểm tra" : gate.ok ? "Đang mở" : "Khóa"}</span>
@@ -445,7 +448,7 @@ function HomePage({
         })}
       </div>
       <label className="import-btn">
-        Kho từ: nhập Excel (.xlsx) hoặc PDF (CSV/JSON cũng được)
+        Kho thêm: nhập Excel (.xlsx) hoặc PDF (CSV/JSON) — không thay bộ 3000 từ sẵn có
         <input
           type="file"
           accept=".json,.csv,.tsv,.xlsx,.xls,.ods,.pdf,application/json,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -477,7 +480,7 @@ function LessonPage({ progress, lessonId }: { progress: UserProgress; lessonId: 
         ← Tiến độ
       </a>
       <section className="panel lesson-hero">
-        <span className={`badge ${lesson.level === "A2" ? "a2" : ""}`}>
+        <span className={`badge ${levelClass(lesson.level)}`}>
           Bài {lesson.number} · {lesson.level}
         </span>
         <h2>{lesson.titleVi}</h2>
@@ -670,10 +673,10 @@ function StudyPage({
         <span>
           Thẻ {index + 1}/{queue.length} · lô{" "}
           {Math.min(
-            20,
+            CHECKPOINT_EVERY,
             progress.reviewBatch.length + (card && !progress.reviewBatch.includes(card.id) ? 1 : 0),
           )}
-          /20
+          /{CHECKPOINT_EVERY}
         </span>
         <span>{flipped ? "Bạn nhớ thế nào?" : "Chạm để lật"}</span>
       </div>
@@ -755,7 +758,7 @@ function QuizPage({
     return (
       <section className="panel empty">
         <h3>Chưa tới bài kiểm tra</h3>
-        <p>Học đủ 20 thẻ để mở kiểm tra.</p>
+        <p>Học đủ {CHECKPOINT_EVERY} thẻ để mở kiểm tra.</p>
         <a className="primary" href="#/" style={{ display: "grid", placeItems: "center", textDecoration: "none" }}>
           Về tiến độ
         </a>
@@ -775,7 +778,7 @@ function QuizPage({
     setChoice(null);
     if (index + 1 >= active.items.length) {
       const now = Date.now();
-      const passed = nextScore >= PASS_SCORE;
+      const passed = nextScore >= passScoreFor(active.items.length);
       setFinished(true);
       setProgress((prev) => ({
         ...prev,
@@ -800,14 +803,14 @@ function QuizPage({
   }
 
   if (finished) {
-    const passed = score >= PASS_SCORE;
+    const passed = score >= passScoreFor(quiz.items.length);
     return (
       <section className="panel done">
         <span className={`badge ${passed ? "" : "a2"}`}>{passed ? "Đạt" : "Chưa đạt"}</span>
         <h2>
           {score}/{quiz.items.length}
         </h2>
-        <p className="meta">Cần {PASS_SCORE}/{quiz.items.length} để mở bài tiếp theo.</p>
+        <p className="meta">Cần {passScoreFor(quiz.items.length)}/{quiz.items.length} để mở bài tiếp theo.</p>
         {passed ? (
           <button className="primary" onClick={() => go("/")}>
             Bài tiếp đã mở
@@ -1004,7 +1007,7 @@ function WritePage({
             Từ tiếp theo
           </button>
         )}
-        <p className="meta">Nhìn hình và nghĩa, rồi viết từ — không chỉ lúc kiểm tra 20 thẻ.</p>
+        <p className="meta">Nhìn hình và nghĩa, rồi viết từ — không chỉ lúc kiểm tra {CHECKPOINT_EVERY} thẻ.</p>
       </section>
       <div className="word-list" style={{ marginTop: 16 }}>
         {lesson.cards.map((item) => {

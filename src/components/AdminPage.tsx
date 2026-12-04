@@ -9,6 +9,7 @@ import {
   onDeckChange,
   unlockAdmin,
 } from "../lib/admin";
+import { CEFR_LEVELS, CHECKPOINT_EVERY, parseCefr, type CefrLevel } from "../lib/cefr";
 import { persistCardImage } from "../lib/pictures";
 import type { Flashcard, Lesson, UserProgress } from "../lib/types";
 import {
@@ -108,7 +109,7 @@ export function AdminPage({ progress }: { progress: UserProgress }) {
   }
 
   function addWord(lesson: Lesson) {
-    persistLesson({ ...lesson, cards: [...lesson.cards, blankWarehouseCard(lesson.level)] });
+    persistLesson({ ...lesson, cards: [...lesson.cards, blankWarehouseCard(lesson.level as CefrLevel)] });
   }
 
   function removeWord(lesson: Lesson, index: number) {
@@ -201,16 +202,19 @@ export function AdminPage({ progress }: { progress: UserProgress }) {
         <section className="panel">
           <span className="badge">Sửa bài</span>
           <h2>{editing.titleVi}</h2>
-          <p className="meta">Bài tự chia 20 từ theo trình độ trong kho. Sửa từ ở dưới.</p>
+          <p className="meta">Bài tự chia {CHECKPOINT_EVERY} từ theo trình độ CEFR. Sửa từ ở dưới.</p>
           <label>
             Trình độ
             <select
               className="type-input"
               value={editing.level}
-              onChange={(event) => persistLesson({ ...editing, level: event.target.value === "A2" ? "A2" : "A1" })}
+              onChange={(event) => persistLesson({ ...editing, level: parseCefr(event.target.value) })}
             >
-              <option value="A1">A1</option>
-              <option value="A2">A2</option>
+              {CEFR_LEVELS.map((level) => (
+                <option key={level} value={level}>
+                  {level}
+                </option>
+              ))}
             </select>
           </label>
         </section>
@@ -262,7 +266,7 @@ export function AdminPage({ progress }: { progress: UserProgress }) {
       <section className="panel">
         <span className="badge">Quản trị</span>
         <h2>Kho từ · bài học</h2>
-        <p className="meta">Sửa từ hoặc xóa bài. Kho dùng chung trên máy này; bài được chia 20 từ theo A1/A2.</p>
+        <p className="meta">Sửa từ hoặc xóa bài. Bộ 3000 từ sẵn có + kho tải lên; bài chia 10 từ theo A1→C1.</p>
         <button className="primary" type="button" onClick={addLesson}>
           Thêm bài mới
         </button>

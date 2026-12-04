@@ -1,3 +1,8 @@
+import type { CefrLevel } from "./cefr";
+
+export type { CefrLevel } from "./cefr";
+export { CEFR_LEVELS, CHECKPOINT_EVERY, PASS_SCORE } from "./cefr";
+
 export type Rating = "again" | "good" | "easy";
 
 export type CardStatus = "new" | "learning" | "known";
@@ -28,13 +33,13 @@ export type Lesson = {
   number: number;
   titleVi: string;
   titleEn: string;
-  level: "A1" | "A2";
+  level: CefrLevel;
   topic: string;
   blurb: string;
   cards: Flashcard[];
 };
 
-export type WarehouseCard = Flashcard & { level: "A1" | "A2" };
+export type WarehouseCard = Flashcard & { level: CefrLevel };
 
 export type CardProgress = {
   ease: number;
@@ -111,6 +116,4 @@ export type LocalAccount = {
   createdAt: number;
 };
 
-export const CHECKPOINT_EVERY = 20;
-export const PASS_SCORE = 16;
 export const DAILY_GOAL_MS = 10 * 60 * 1000;

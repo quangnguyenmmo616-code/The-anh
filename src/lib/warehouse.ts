@@ -1,9 +1,12 @@
+import { seedCards } from "../data/seed";
 import { confuseNote } from "../data/confuse";
+import { CEFR_LEVELS, CHECKPOINT_EVERY, PASS_SCORE, parseCefr, type CefrLevel } from "./cefr";
 import { persistCardImage } from "./pictures";
-import { CHECKPOINT_EVERY, PASS_SCORE, type Flashcard, type Lesson, type WarehouseCard } from "./types";
+import type { Flashcard, Lesson, WarehouseCard } from "./types";
 
 const KEY = "the-anh:warehouse:v1";
 const MIGRATED = "the-anh:warehouse-migrated:v1";
+const REMOVED = "the-anh:warehouse-removed:v1";
 export const DECK_EVENT = "the-anh-deck";
 
 export function wordKey(front: string) {
@@ -42,6 +45,20 @@ export function saveWarehouse(cards: WarehouseCard[]) {
   emitDeck();
 }
 
+function loadRemoved(): Set<string> {
+  try {
+    const raw = localStorage.getItem(REMOVED);
+    const parsed = raw ? (JSON.parse(raw) as string[]) : [];
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function saveRemoved(keys: Set<string>) {
+  localStorage.setItem(REMOVED, JSON.stringify([...keys]));
+}
+
 function slugId(front: string) {
   return wordKey(front).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "tu";
 }
@@ -51,7 +68,7 @@ export function normalizeCard(card: WarehouseCard): WarehouseCard {
   return {
     ...card,
     id,
-    level: card.level === "A2" ? "A2" : "A1",
+    level: parseCefr(card.level),
     front: card.front.trim(),
     back: (card.back || "").trim(),
     phonetic: card.phonetic || "",
@@ -88,9 +105,12 @@ export function mergeUnique(existing: WarehouseCard[], incoming: WarehouseCard[]
 }
 
 export function mergeIntoWarehouse(incoming: WarehouseCard[]) {
+  const removed = loadRemoved();
+  for (const card of incoming) removed.delete(wordKey(card.front));
+  saveRemoved(removed);
   const { cards, added, skipped } = mergeUnique(loadWarehouse(), incoming);
   saveWarehouse(cards);
-  return { added, skipped, total: cards.length };
+  return { added, skipped, total: allWarehouseCards().length };
 }
 
 function decorate(card: Flashcard): Flashcard {
@@ -98,12 +118,22 @@ function decorate(card: Flashcard): Flashcard {
   return note ? { ...card, confuse: note } : card;
 }
 
+export function allWarehouseCards(): WarehouseCard[] {
+  const extras = loadWarehouse();
+  const removed = loadRemoved();
+  const seed = seedCards.filter((card) => !removed.has(wordKey(card.front)));
+  return mergeUnique(extras, seed).cards;
+}
+
 export function buildLessons(cards: WarehouseCard[]): Lesson[] {
-  const groups: { A1: WarehouseCard[]; A2: WarehouseCard[] } = { A1: [], A2: [] };
-  for (const card of cards) groups[card.level === "A2" ? "A2" : "A1"].push(card);
+  const groups = Object.fromEntries(CEFR_LEVELS.map((level) => [level, [] as WarehouseCard[]])) as Record<
+    CefrLevel,
+    WarehouseCard[]
+  >;
+  for (const card of cards) groups[parseCefr(card.level)].push(card);
   const lessons: Lesson[] = [];
   let number = 1;
-  for (const level of ["A1", "A2"] as const) {
+  for (const level of CEFR_LEVELS) {
     const list = groups[level];
     for (let i = 0; i < list.length; i += CHECKPOINT_EVERY) {
       const slice = list.slice(i, i + CHECKPOINT_EVERY);
@@ -116,7 +146,7 @@ export function buildLessons(cards: WarehouseCard[]): Lesson[] {
         titleEn: `${level} lesson ${part}`,
         level,
         topic: "Kho từ",
-        blurb: `${slice.length} từ từ kho Excel/PDF. Học xong ${CHECKPOINT_EVERY} thẻ thì kiểm tra (cần ${PASS_SCORE}/${CHECKPOINT_EVERY}) để mở bài sau.`,
+        blurb: `Học xong bài thì kiểm tra (cần ${PASS_SCORE}/${CHECKPOINT_EVERY} với bài ${CHECKPOINT_EVERY} từ) để mở bài sau.`,
         cards: slice.map((card) => decorate({ ...card, lessonId: id })),
       });
       number += 1;
@@ -126,17 +156,18 @@ export function buildLessons(cards: WarehouseCard[]): Lesson[] {
 }
 
 export function lessonsFromWarehouse() {
-  return buildLessons(loadWarehouse());
+  return buildLessons(allWarehouseCards());
 }
 
 export function replaceLessonInWarehouse(previous: Lesson, nextLesson: Lesson) {
   const warehouse = loadWarehouse();
   const oldIds = new Set(previous.cards.map((card) => card.id));
+  const oldKeys = previous.cards.map((card) => wordKey(card.front)).filter(Boolean);
   const insertAt = Math.max(
     0,
     warehouse.findIndex((card) => oldIds.has(card.id)),
   );
-  const without = warehouse.filter((card) => !oldIds.has(card.id));
+  const without = warehouse.filter((card) => !oldIds.has(card.id) && !oldKeys.includes(wordKey(card.front)));
   const keptKeys = new Set(without.map((card) => wordKey(card.front)).filter(Boolean));
   const incoming: WarehouseCard[] = [];
   for (const card of nextLesson.cards) {
@@ -146,21 +177,29 @@ export function replaceLessonInWarehouse(previous: Lesson, nextLesson: Lesson) {
     incoming.push(
       normalizeCard({
         ...card,
-        level: nextLesson.level === "A2" ? "A2" : "A1",
+        level: parseCefr(nextLesson.level),
         lessonId: nextLesson.id,
       }),
     );
   }
-  without.splice(insertAt, 0, ...incoming);
+  const removed = loadRemoved();
+  for (const key of oldKeys) removed.delete(key);
+  for (const card of incoming) removed.delete(wordKey(card.front));
+  saveRemoved(removed);
+  without.splice(insertAt === -1 ? without.length : insertAt, 0, ...incoming);
   saveWarehouse(without);
 }
 
 export function removeLessonFromWarehouse(lesson: Lesson) {
   const ids = new Set(lesson.cards.map((card) => card.id));
-  saveWarehouse(loadWarehouse().filter((card) => !ids.has(card.id)));
+  const keys = lesson.cards.map((card) => wordKey(card.front)).filter(Boolean);
+  const removed = loadRemoved();
+  for (const key of keys) removed.add(key);
+  saveRemoved(removed);
+  saveWarehouse(loadWarehouse().filter((card) => !ids.has(card.id) && !keys.includes(wordKey(card.front))));
 }
 
-export function blankWarehouseCard(level: "A1" | "A2" = "A1"): WarehouseCard {
+export function blankWarehouseCard(level: CefrLevel = "A1"): WarehouseCard {
   const id = `kho-new-${Date.now().toString(36)}-${Math.floor(Math.random() * 999)}`;
   return {
     id,
@@ -170,12 +209,12 @@ export function blankWarehouseCard(level: "A1" | "A2" = "A1"): WarehouseCard {
     back: "",
     example: "",
     exampleVi: "",
-    image: "ill:tu",
+    image: "photo:tu",
     level,
   };
 }
 
-export function addBlankToWarehouse(level: "A1" | "A2" = "A1"): WarehouseCard {
+export function addBlankToWarehouse(level: CefrLevel = "A1"): WarehouseCard {
   const card = blankWarehouseCard(level);
   saveWarehouse([...loadWarehouse(), card]);
   return card;
@@ -189,7 +228,7 @@ export function migrateImportedLessons(imported: Lesson[]) {
       imported.flatMap((lesson) =>
         lesson.cards.map((card) => ({
           ...card,
-          level: lesson.level === "A2" ? "A2" : "A1",
+          level: parseCefr(lesson.level),
         })),
       ),
     );
