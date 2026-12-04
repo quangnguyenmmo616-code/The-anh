@@ -16,7 +16,7 @@ import { addStudyTime, loadProgress, saveProgress } from "./lib/storage";
 import { lessonsFromWarehouse, mergeIntoWarehouse } from "./lib/warehouse";
 import { pullRemoteProgress, pushRemoteProgress } from "./lib/sync";
 import type { ConfuseNote, Flashcard, LocalAccount, UserProgress } from "./lib/types";
-import { cardWord, formatPos } from "./lib/vocab";
+import { cardIpa, cardPos, cardSourceNote, cardVi, cardWord, formatPos, isSeedCard } from "./lib/vocab";
 
 function useHash() {
   const [hash, setHash] = useState(() => window.location.hash.replace(/^#/, "") || "/");
@@ -49,20 +49,30 @@ function ListenButton({ text, label }: { text: string; label: string }) {
   );
 }
 
+function FaceCaption({ text }: { text: string }) {
+  return (
+    <p className="face-caption" role="note">
+      {text}
+    </p>
+  );
+}
+
 function StudyFront({ card }: { card: Flashcard }) {
   const word = cardWord(card);
-  const pos = formatPos(card.pos);
+  const pos = formatPos(cardPos(card));
+  const ipa = cardIpa(card);
   return (
     <div className="face">
       <CardArt card={card} size="lg" alt={word || "minh họa"} />
-      <div className="hint">Mặt trước · tiếng Anh</div>
+      <FaceCaption text="MẶT TRƯỚC - TIẾNG ANH" />
       <h2 className="en">{word || "—"}</h2>
       {pos ? <p className="pos-tag">{pos}</p> : null}
-      {card.phonetic ? <p className="phonetic">{card.phonetic}</p> : null}
+      {ipa ? <p className="phonetic">{ipa}</p> : null}
       <div className="listen-row">
         <ListenButton text={word} label="Nghe từ (US)" />
         {card.example && card.example !== word ? <ListenButton text={card.example} label="Nghe ví dụ" /> : null}
       </div>
+      <p className="source-note">{cardSourceNote(card)}</p>
     </div>
   );
 }
@@ -324,8 +334,7 @@ function HomePage({
         lesson.cards.some(
           (card) =>
             cardWord(card).toLowerCase().includes(needle) ||
-            card.back.toLowerCase().includes(needle) ||
-            card.front.toLowerCase().includes(needle),
+            cardVi(card).toLowerCase().includes(needle),
         ),
     );
   }, [lessons, query]);
@@ -368,8 +377,17 @@ function HomePage({
         <p className="lead">Xin chào, {loadAccounts().find((item) => item.id === currentAccountId())?.name ?? "bạn"}</p>
         <h2>Bạn đã học được gì?</h2>
         <p className="lead">
-          Kho ~3000 từ tiếng Anh Mỹ theo CEFR, 10 từ/bài, ảnh thật. Excel/PDF là kho thêm — lọc trùng rồi chia bài {CHECKPOINT_EVERY} từ (A1→C1).
+          Kho sẵn 2999 từ tiếng Anh Mỹ theo CEFR, 10 từ/bài, ảnh Wikipedia lúc học. Excel/PDF là kho thêm — không chiếm bài A1 · 1.
         </p>
+        <details className="source-details">
+          <summary>Từ vựng lấy từ đâu?</summary>
+          <p>
+            Bộ sẵn có nằm trong ứng dụng (<code>seed-cards.json</code>): 2999 từ ghép từ bài gốc + extra-lessons, chính tả Mỹ,
+            xếp A1→C1. Loại từ lấy từ <code>scripts/make_vocab.py</code>; phiên âm Mỹ từ CMUdict; ảnh Wikipedia/Wikimedia khi
+            học (không nhúng sẵn). Tệp Excel/PDF/CSV/JSON chỉ thêm từ mới sau các bài CEFR. Cột loại từ (n, v, modal v…) không
+            bao giờ hiện trên mặt trước.
+          </p>
+        </details>
         <div className="stats">
           <div className="stat">
             <b>{overall.mastery}%</b>
@@ -399,7 +417,7 @@ function HomePage({
           {overall.knownCards.map((card) => (
               <span key={card.id} className="word-chip">
                 <CardArt card={card} size="sm" alt="" />
-                {cardWord(card)} · {card.back}
+                {cardWord(card)} · {cardVi(card)}
               </span>
           ))}
         </div>
@@ -485,7 +503,7 @@ function HomePage({
         })}
       </div>
       <label className="import-btn">
-        Kho thêm: nhập Excel (.xlsx) hoặc PDF (CSV/JSON) — không thay bộ 3000 từ sẵn có
+        Kho thêm: nhập Excel (.xlsx) hoặc PDF (CSV/JSON) — gắn sau 2999 từ CEFR, không thay bài A1 · 1
         <input
           type="file"
           accept=".json,.csv,.tsv,.xlsx,.xls,.ods,.pdf,application/json,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -522,7 +540,12 @@ function LessonPage({ progress, lessonId }: { progress: UserProgress; lessonId: 
         </span>
         <h2>{lesson.titleVi}</h2>
         <p className="meta" style={{ margin: 0 }}>
-          {lesson.blurb} {lesson.cards.length} thẻ.
+          {lesson.blurb} {lesson.cards.length} thẻ.{" "}
+          {lesson.cards.every(isSeedCard)
+            ? "Từ kho CEFR 2999 từ có sẵn."
+            : lesson.cards.some(isSeedCard)
+              ? "Bài này trộn kho sẵn và tệp tải lên."
+              : "Từ tệp bạn tải lên (kho thêm)."}
         </p>
         <div className="metrics">
           <div className="metric">
@@ -679,10 +702,11 @@ function StudyPage({
         <div className="flip-inner">
           <StudyFront card={card} />
           <div className="face back">
-            <div className="hint">Mặt sau · tiếng Việt</div>
-            <p className="vi">{card.back}</p>
+            <FaceCaption text="MẶT SAU - TIẾNG VIỆT" />
+            <p className="vi">{cardVi(card)}</p>
             {card.exampleVi ? <p className="example">{card.exampleVi}</p> : null}
             {card.confuse ? <ConfuseBox note={card.confuse} /> : null}
+            <p className="source-note">{cardSourceNote(card)}</p>
           </div>
         </div>
       </div>
@@ -882,7 +906,7 @@ function WritePage({
   const stats = progress.writeScores[card.id];
 
   function check() {
-    const ok = answersMatch(typed, cardWord(card) || card.front);
+    const ok = answersMatch(typed, cardWord(card));
     setResult(ok ? "ok" : "no");
     setProgress((prev) => ({
       ...prev,
@@ -954,7 +978,7 @@ function WritePage({
           </label>
           {result !== "idle" && (
             <p className={`write-feedback ${result}`}>
-              {result === "ok" ? "Đúng rồi." : "Chưa đúng."} Từ: <strong>{cardWord(card) || card.front}</strong>
+              {result === "ok" ? "Đúng rồi." : "Chưa đúng."} Từ: <strong>{cardWord(card)}</strong>
               {card.phonetic ? ` ${card.phonetic}` : ""}
             </p>
           )}
@@ -1022,7 +1046,7 @@ function SpeakPage({
     unlockSpeech();
     setStatus("Đang phát mẫu giọng Mỹ…");
     try {
-      expectedMs.current = await speakUs(cardWord(card) || card.front);
+      expectedMs.current = await speakUs(cardWord(card));
       setStatus("Mẫu US English. Bấm ghi âm và nói từ đó.");
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Không phát được mẫu.");
@@ -1053,7 +1077,7 @@ function SpeakPage({
       setBlobUrl(url);
       const { rms, durationMs } = await rmsOfBlob(blob);
       const transcript = navigator.onLine ? await recognizeOnce("en-US") : null;
-      const result = localSimilarity(rms, durationMs, expectedMs.current, transcript ?? undefined, cardWord(card) || card.front);
+      const result = localSimilarity(rms, durationMs, expectedMs.current, transcript ?? undefined, cardWord(card));
       setScore(result.score);
       setStatus(result.note + (transcript ? ` Nghe được: “${transcript}”.` : ""));
       setProgress((prev) => ({
@@ -1080,7 +1104,7 @@ function SpeakPage({
       </a>
       <section className="panel">
         <span className="badge">Phát âm Mỹ · trên máy</span>
-        <CardArt card={card} size="md" alt={cardWord(card) || card.front} />
+        <CardArt card={card} size="md" alt={cardWord(card)} />
         <h2 className="en" style={{ fontSize: 36 }}>
           {cardWord(card)}
         </h2>

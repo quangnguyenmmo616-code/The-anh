@@ -1,5 +1,11 @@
 /** Real-life photos keyed to the English word (Wikimedia / Wikipedia, cached for PWA). */
 
+import { cardWord } from "./vocab";
+
+function photoWord(card: { front?: string; word?: string }) {
+  return cardWord(card) || "";
+}
+
 const MAX_IMAGE = 80_000;
 const PHOTO_KEY = "the-anh:photos:v2";
 const PHOTO_CACHE = "the-anh-photos-v2";
@@ -44,7 +50,8 @@ export function sanitizeImage(value: string | undefined): string | null {
 }
 
 export function persistCardImage(raw: string | undefined, front: string, id: string) {
-  return sanitizeImage(raw) ?? `photo:${slugWord(front) || slugWord(id)}`;
+  const word = cardWord({ front }) || front;
+  return sanitizeImage(raw) ?? `photo:${slugWord(word) || slugWord(id)}`;
 }
 
 function placeholder(word: string) {
@@ -221,23 +228,25 @@ export function fallbackPhoto(word: string) {
   return placeholder(word);
 }
 
-export function cardImageSrc(card: { image?: string; front: string; id: string }) {
+export function cardImageSrc(card: { image?: string; front: string; word?: string; id: string }) {
+  const word = photoWord(card) || card.front;
   const stored = (card.image ?? "").trim();
   if (isPhotoUrl(stored)) return stored;
-  const cached = readCache()[slugWord(card.front)];
+  const cached = readCache()[slugWord(word)];
   if (cached) return cached;
   const safe = sanitizeImage(stored);
   if (safe && isPhotoUrl(safe)) return safe;
-  return placeholder(card.front);
+  return placeholder(word);
 }
 
-export async function resolveCardPhoto(card: { image?: string; front: string; id: string }): Promise<string> {
+export async function resolveCardPhoto(card: { image?: string; front: string; word?: string; id: string }): Promise<string> {
+  const word = photoWord(card) || card.front;
   const stored = sanitizeImage(card.image);
   if (stored && isPhotoUrl(stored)) {
     void cacheBlob(stored);
     return stored;
   }
-  const key = slugWord(card.front);
+  const key = slugWord(word);
   const cached = readCache()[key];
   if (cached) {
     void cacheBlob(cached);
@@ -246,13 +255,13 @@ export async function resolveCardPhoto(card: { image?: string; front: string; id
   const pending = inflight.get(key);
   if (pending) return pending;
   const job = (async () => {
-    const url = await lookupPhoto(photoQuery(card.front));
+    const url = await lookupPhoto(photoQuery(word));
     if (url) {
       writeCache(key, url);
       void cacheBlob(url);
       return url;
     }
-    return placeholder(card.front);
+    return placeholder(word);
   })();
   inflight.set(key, job);
   try {

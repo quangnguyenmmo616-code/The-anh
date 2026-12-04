@@ -1,7 +1,7 @@
 import { parseCefr, type CefrLevel, CEFR_LEVELS } from "./cefr";
 import { persistCardImage } from "./pictures";
 import type { Flashcard, Lesson, WarehouseCard } from "./types";
-import { hydrateVocab, isPosTag, looksEnglish as vocabLooksEnglish, looksVietnamese as vocabLooksVietnamese } from "./vocab";
+import { hydrateVocab, isPosTag, looksEnglish as vocabLooksEnglish, looksLemma, looksVietnamese as vocabLooksVietnamese } from "./vocab";
 
 type LooseCard = {
   id?: string;
@@ -36,7 +36,20 @@ type LooseLesson = {
 
 const FRONT_HEADERS = ["front", "english", "word", "en", "term", "tu", "từ", "từ vựng", "tuvung", "vocabulary"];
 const BACK_HEADERS = ["back", "vietnamese", "meaning", "vi", "nghia", "nghĩa", "dịch", "dich", "definition", "gloss"];
-const POS_HEADERS = ["pos", "part of speech", "partofspeech", "wordclass", "word class", "loai tu", "loại từ"];
+const POS_HEADERS = [
+  "pos",
+  "part of speech",
+  "partofspeech",
+  "wordclass",
+  "word class",
+  "loai tu",
+  "loại từ",
+  "type",
+  "loai",
+  "grammar",
+  "word type",
+  "wordtype",
+];
 const LESSON_HEADERS = ["lesson", "bai", "bài", "unit", "chapter", "deck", "chu de", "chủ đề"];
 const PHONETIC_HEADERS = ["phonetic", "ipa", "phien am", "phiên âm", "pronunciation"];
 const EXAMPLE_HEADERS = ["example", "vi du", "ví dụ"];
@@ -72,7 +85,7 @@ function findCol(headers: string[], names: string[]) {
 
 function toCard(lessonId: string, card: LooseCard, index: number): Flashcard | null {
   const vocab = hydrateVocab(card as Record<string, unknown>);
-  if (!vocab.front || isPosTag(vocab.front) || !vocab.back) return null;
+  if (!vocab.front || isPosTag(vocab.front) || !looksLemma(vocab.front) || !vocab.back) return null;
   const id = card.id || `${lessonId}-${index}-${slug(vocab.front)}`;
   return {
     id,
@@ -174,10 +187,21 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
         back = viCell;
       }
     }
-    if (isPosTag(front) && vocabLooksEnglish(back)) {
+    if (isPosTag(front) || !looksLemma(front)) {
+      const enCell = row.find((cell, index) => index !== backCol && index !== posCol && looksLemma(cell));
+      if (enCell) {
+        if (isPosTag(front) && !pos) pos = front;
+        front = enCell;
+      }
+    }
+    if (isPosTag(front) && vocabLooksEnglish(back) && looksLemma(back)) {
       pos = pos || front;
       front = back;
       back = row.find((cell, index) => index !== frontCol && index !== backCol && vocabLooksVietnamese(cell)) || "";
+    }
+    if (!vocabLooksVietnamese(back)) {
+      const viCell = row.find((cell, index) => index !== frontCol && index !== posCol && vocabLooksVietnamese(cell));
+      if (viCell) back = viCell;
     }
     const card: LooseCard = {
       front,
@@ -191,7 +215,7 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
       exampleVi: exampleViCol >= 0 ? row[exampleViCol] : "",
       image: imageCol >= 0 ? row[imageCol] : "",
     };
-    if (!card.front || !card.back || isPosTag(card.front)) continue;
+    if (!card.front || !card.back || isPosTag(card.front) || !looksLemma(card.front)) continue;
     const lessonHint = lessonCol >= 0 && row[lessonCol] ? row[lessonCol] : "";
     const level = parseLevel(levelCol >= 0 ? row[levelCol] : "", parseLevel(lessonHint, sheetLevel));
     groups[level].push(card);

@@ -1,5 +1,6 @@
 import { persistCardImage } from "./pictures";
 import type { Lesson, UserProgress } from "./types";
+import { cardWord } from "./vocab";
 import { migrateImportedLessons } from "./warehouse";
 
 function keyFor(accountId: string) {
@@ -11,7 +12,7 @@ function withCardImages(lesson: Lesson): Lesson {
     ...lesson,
     cards: (lesson.cards ?? []).map((card) => ({
       ...card,
-      image: persistCardImage(card.image, card.front, card.id),
+      image: persistCardImage(card.image, cardWord(card) || card.front, card.id),
     })),
   };
 }

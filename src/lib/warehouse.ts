@@ -3,22 +3,28 @@ import { confuseNote } from "../data/confuse";
 import { CEFR_LEVELS, CHECKPOINT_EVERY, PASS_SCORE, parseCefr, type CefrLevel } from "./cefr";
 import { persistCardImage } from "./pictures";
 import type { Flashcard, Lesson, WarehouseCard } from "./types";
-import { hydrateVocab, isPosTag, isUsableVocab } from "./vocab";
+import { cardWord, hydrateVocab, isPosTag, isUsableVocab } from "./vocab";
 
 const KEY = "the-anh:warehouse:v1";
 const MIGRATED = "the-anh:warehouse-migrated:v1";
-const POS_CLEAN = "the-anh:warehouse-pos-clean:v2";
+const POS_CLEAN = "the-anh:warehouse-pos-clean:v3";
 const REMOVED = "the-anh:warehouse-removed:v1";
 export const DECK_EVENT = "the-anh-deck";
 
 export function wordKey(front: string) {
-  return front
+  const lemma = cardWord({ front });
+  if (!lemma) return "";
+  return lemma
     .trim()
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/['’]/g, "'")
     .replace(/\s+/g, " ");
+}
+
+function lemmaKey(card: { front?: string; word?: string }) {
+  return wordKey(cardWord(card) || "");
 }
 
 export function onDeckChange(handler: () => void) {
@@ -71,7 +77,7 @@ function slugId(front: string) {
 
 export function normalizeCard(card: WarehouseCard): WarehouseCard {
   const vocab = hydrateVocab(card as unknown as Record<string, unknown>);
-  const front = vocab.front;
+  const front = cardWord({ front: vocab.front, word: vocab.front }) || vocab.front;
   const id = card.id || `kho-${slugId(front)}-${Math.abs(hashCode(wordKey(front) || String(Date.now())))}`;
   return {
     ...card,
@@ -94,17 +100,18 @@ function hashCode(value: string) {
 }
 
 function usableCard(card: WarehouseCard) {
-  return Boolean(card.front) && !isPosTag(card.front) && isUsableVocab(card);
+  const word = cardWord(card);
+  return Boolean(word) && !isPosTag(word) && isUsableVocab(card);
 }
 
 export function mergeUnique(existing: WarehouseCard[], incoming: WarehouseCard[]) {
   const next = existing.map(normalizeCard).filter(usableCard);
-  const seen = new Set(next.map((card) => wordKey(card.front)).filter(Boolean));
+  const seen = new Set(next.map(lemmaKey).filter(Boolean));
   let added = 0;
   let skipped = 0;
   for (const raw of incoming) {
     const card = normalizeCard(raw);
-    const key = wordKey(card.front);
+    const key = lemmaKey(card);
     if (!key || !usableCard(card)) continue;
     if (seen.has(key)) {
       skipped += 1;
@@ -119,38 +126,55 @@ export function mergeUnique(existing: WarehouseCard[], incoming: WarehouseCard[]
 
 export function mergeIntoWarehouse(incoming: WarehouseCard[]) {
   const removed = loadRemoved();
-  for (const card of incoming) removed.delete(wordKey(card.front));
+  const normalizedIncoming = incoming.map(normalizeCard);
+  for (const card of normalizedIncoming) {
+    const key = lemmaKey(card);
+    if (key) removed.delete(key);
+  }
   saveRemoved(removed);
-  const { cards, added, skipped } = mergeUnique(loadWarehouse(), incoming);
+  const seedKeys = new Set(seedCards.map(lemmaKey).filter(Boolean));
+  const uniqueIncoming = normalizedIncoming.filter((card) => {
+    const key = lemmaKey(card);
+    return key && !seedKeys.has(key);
+  });
+  const skippedSeed = normalizedIncoming.length - uniqueIncoming.length;
+  const { cards, added, skipped } = mergeUnique(loadWarehouse(), uniqueIncoming);
   saveWarehouse(cards);
-  return { added, skipped, total: allWarehouseCards().length };
+  return { added, skipped: skipped + skippedSeed, total: allWarehouseCards().length };
 }
 
 function decorate(card: Flashcard): Flashcard {
-  const note = confuseNote(card.front);
+  const note = confuseNote(cardWord(card) || card.front);
   return note ? { ...card, confuse: note } : card;
 }
 
 export function allWarehouseCards(): WarehouseCard[] {
   const extras = loadWarehouse();
   const cleaned = extras.map(normalizeCard).filter(usableCard);
-  if (
-    typeof localStorage !== "undefined" &&
-    extras.length > 0 &&
-    (cleaned.length !== extras.length || extras.some((card) => isPosTag(card.front) || card.front !== hydrateVocab(card as unknown as Record<string, unknown>).front))
-  ) {
+  const removed = loadRemoved();
+  const seed = seedCards.filter((card) => {
+    const key = lemmaKey(card);
+    return key && !removed.has(key);
+  });
+  const seedKeys = new Set(seed.map(lemmaKey).filter(Boolean));
+  const extraOnly = cleaned.filter((card) => {
+    const key = lemmaKey(card);
+    return key && !seedKeys.has(key);
+  });
+  if (typeof localStorage !== "undefined") {
+    const dirty =
+      extras.length !== extraOnly.length ||
+      extras.some((card) => isPosTag(card.front) || card.front !== hydrateVocab(card as unknown as Record<string, unknown>).front);
     try {
-      if (localStorage.getItem(POS_CLEAN) !== "1") {
-        saveWarehouse(cleaned);
+      if (dirty && localStorage.getItem(POS_CLEAN) !== "1") {
+        saveWarehouse(extraOnly);
         localStorage.setItem(POS_CLEAN, "1");
       }
     } catch {
       /* ignore quota */
     }
   }
-  const removed = loadRemoved();
-  const seed = seedCards.filter((card) => !removed.has(wordKey(card.front)));
-  return mergeUnique(cleaned, seed).cards;
+  return mergeUnique(seed, extraOnly).cards;
 }
 
 export function buildLessons(cards: WarehouseCard[]): Lesson[] {

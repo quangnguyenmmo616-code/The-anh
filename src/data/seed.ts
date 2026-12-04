@@ -1,6 +1,6 @@
 import { parseCefr } from "../lib/cefr";
 import type { WarehouseCard } from "../lib/types";
-import { hydrateVocab } from "../lib/vocab";
+import { cardWord, hydrateVocab } from "../lib/vocab";
 import rows from "./seed-cards.json";
 
 type SeedRow = Record<string, unknown>;
@@ -11,7 +11,7 @@ export const seedCards: WarehouseCard[] = (rows as SeedRow[]).map((row) => {
   return {
     id,
     lessonId: "",
-    front: vocab.front,
+    front: cardWord({ front: vocab.front, word: String(row.word || vocab.front) }) || vocab.front,
     pos: vocab.pos,
     phonetic: vocab.phonetic,
     back: vocab.back,
