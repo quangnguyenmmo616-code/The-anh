@@ -58,12 +58,31 @@ function assertSpoke(uaName, log) {
   return spoke;
 }
 
+function warehouseCsv() {
+  const rows = ["english,vietnamese,level", "Hello,Xin chào,A1", "hello,trùng,A1"];
+  for (let i = 1; i <= 20; i += 1) rows.push(`Word${String(i).padStart(2, "0")},Từ ${i},A1`);
+  rows.push("Apple,Táo,A2", "Banana,Chuối,A2");
+  return rows.join("\n");
+}
+
 async function loginLearner(page) {
   await page.goto(BASE);
   await page.getByRole("button", { name: "Tạo mới" }).click();
   await page.locator('input[type="password"]').fill("1234");
   await page.getByRole("button", { name: "Vào học" }).click();
   await page.getByRole("heading", { name: "Bạn đã học được gì?" }).waitFor();
+}
+
+async function importWarehouse(page) {
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "kho.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(warehouseCsv()),
+  });
+  await page.getByText(/Đã thêm 23 từ mới, bỏ 1 trùng/).waitFor();
+  await page.getByRole("heading", { name: "Bài A1 · 1" }).waitFor();
+  await page.getByRole("heading", { name: "Bài A1 · 2" }).waitFor();
+  await page.getByRole("heading", { name: "Bài A2 · 1" }).waitFor();
 }
 
 async function runUa(browser, ua) {
@@ -82,6 +101,7 @@ async function runUa(browser, ua) {
   }
 
   await loginLearner(page);
+  await importWarehouse(page);
   await spySpeech(page);
 
   await page.getByRole("link", { name: "Nói", exact: true }).click();
@@ -117,20 +137,15 @@ async function runUa(browser, ua) {
   await page.getByRole("button", { name: "Thêm bài mới" }).waitFor();
 
   await page.getByRole("button", { name: "Thêm bài mới" }).click();
-  await page.getByText("Tên tiếng Việt").waitFor();
-  await page.locator("label:has-text('Tên tiếng Việt') input").fill("Bài kiểm thử");
-  await page.locator("label:has-text('Tiếng Anh') input").first().fill("Verify");
-  await page.locator("label:has-text('Nghĩa tiếng Việt') input").fill("Xác minh");
+  const lastWord = page.locator("section.panel").filter({ has: page.getByRole("heading", { name: /Từ \d+/ }) }).last();
+  await lastWord.getByLabel("Tiếng Anh", { exact: true }).fill("Verify");
+  await lastWord.getByLabel("Nghĩa tiếng Việt", { exact: true }).fill("Xác minh");
   await page.getByRole("button", { name: "← Danh sách bài" }).click();
-  await page.getByRole("heading", { name: "Bài kiểm thử" }).waitFor();
+  await page.getByText("Verify").waitFor();
 
   page.once("dialog", (dialog) => void dialog.accept());
-  await page
-    .locator("article.lesson-card")
-    .filter({ has: page.getByRole("heading", { name: "Bài kiểm thử" }) })
-    .getByRole("button", { name: "Xóa" })
-    .click();
-  await page.getByRole("heading", { name: "Bài kiểm thử" }).waitFor({ state: "detached" });
+  await page.locator("article.lesson-card").filter({ hasText: "Verify" }).getByRole("button", { name: "Xóa" }).click();
+  await page.getByText("Verify").waitFor({ state: "detached" });
 
   await page.getByRole("button", { name: "Đăng xuất quản trị" }).click();
   await page.getByRole("heading", { name: "Nhập PIN quản trị" }).waitFor();

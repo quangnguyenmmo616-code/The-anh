@@ -1,5 +1,6 @@
 import { persistCardImage } from "./pictures";
 import type { Lesson, UserProgress } from "./types";
+import { migrateImportedLessons } from "./warehouse";
 
 function keyFor(accountId: string) {
   return `the-anh:progress:${accountId}`;
@@ -44,7 +45,14 @@ export function loadProgress(accountId: string): UserProgress {
     const raw = localStorage.getItem(keyFor(accountId));
     if (!raw) return emptyProgress();
     const parsed = JSON.parse(raw) as UserProgress;
-    return normalizeProgress(parsed);
+    const progress = normalizeProgress(parsed);
+    migrateImportedLessons(progress.importedLessons);
+    if (progress.importedLessons.length) {
+      const stripped = { ...progress, importedLessons: [], updatedAt: Date.now() };
+      saveProgress(accountId, stripped);
+      return stripped;
+    }
+    return progress;
   } catch {
     return emptyProgress();
   }

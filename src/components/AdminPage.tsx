@@ -1,29 +1,25 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { catalog } from "../lib/catalog";
 import {
-  blankCard,
-  blankLesson,
   changeAdminPin,
   createAdminPin,
-  deleteOverlayLesson,
   hasAdminPin,
   isAdminUnlocked,
   lockAdmin,
   onDeckChange,
-  slugPart,
   unlockAdmin,
-  upsertOverlayLesson,
 } from "../lib/admin";
 import { persistCardImage } from "../lib/pictures";
 import type { Flashcard, Lesson, UserProgress } from "../lib/types";
+import {
+  addBlankToWarehouse,
+  blankWarehouseCard,
+  lessonsFromWarehouse,
+  removeLessonFromWarehouse,
+  replaceLessonInWarehouse,
+} from "../lib/warehouse";
 
-export function AdminPage({
-  progress,
-  setProgress,
-}: {
-  progress: UserProgress;
-  setProgress: (next: UserProgress | ((prev: UserProgress) => UserProgress)) => void;
-}) {
+export function AdminPage({ progress }: { progress: UserProgress }) {
   const [unlocked, setUnlocked] = useState(() => isAdminUnlocked());
   const [needsSetup, setNeedsSetup] = useState(() => !hasAdminPin());
   const [pin, setPin] = useState("");
@@ -74,37 +70,31 @@ export function AdminPage({
   }
 
   function persistLesson(lesson: Lesson) {
-    const imported = progress.importedLessons.some((item) => item.id === lesson.id);
-    if (imported) {
-      setProgress((prev) => ({
-        ...prev,
-        importedLessons: prev.importedLessons.map((item) => (item.id === lesson.id ? lesson : item)),
-        updatedAt: Date.now(),
-      }));
-    } else {
-      upsertOverlayLesson(lesson);
-    }
+    replaceLessonInWarehouse(editing ?? lesson, lesson);
     setEditing(lesson);
   }
 
   function removeLesson(lesson: Lesson) {
     if (!window.confirm(`Xóa bài “${lesson.titleVi}” và mọi từ trong bài?`)) return;
-    const imported = progress.importedLessons.some((item) => item.id === lesson.id);
-    if (imported) {
-      setProgress((prev) => ({
-        ...prev,
-        importedLessons: prev.importedLessons.filter((item) => item.id !== lesson.id),
-        updatedAt: Date.now(),
-      }));
-    }
-    deleteOverlayLesson(lesson.id);
+    removeLessonFromWarehouse(lesson);
     setEditing(null);
   }
 
   function addLesson() {
-    const lesson = blankLesson();
-    upsertOverlayLesson(lesson);
-    setEditing(lesson);
+    const card = addBlankToWarehouse("A1");
+    const built = lessonsFromWarehouse().find((lesson) => lesson.cards.some((item) => item.id === card.id));
+    setEditing(
+      built ?? {
+        id: "draft",
+        number: 0,
+        titleVi: "Bài mới",
+        titleEn: "New lesson",
+        level: "A1",
+        topic: "Kho từ",
+        blurb: "Bài do quản trị thêm.",
+        cards: [card],
+      },
+    );
   }
 
   function saveCard(lesson: Lesson, index: number, patch: Partial<Flashcard>) {
@@ -118,7 +108,7 @@ export function AdminPage({
   }
 
   function addWord(lesson: Lesson) {
-    persistLesson({ ...lesson, cards: [...lesson.cards, blankCard(lesson.id, lesson.cards.length)] });
+    persistLesson({ ...lesson, cards: [...lesson.cards, blankWarehouseCard(lesson.level)] });
   }
 
   function removeWord(lesson: Lesson, index: number) {
@@ -210,26 +200,8 @@ export function AdminPage({
         </button>
         <section className="panel">
           <span className="badge">Sửa bài</span>
-          <label>
-            Tên tiếng Việt
-            <input
-              className="type-input"
-              value={editing.titleVi}
-              onChange={(event) => persistLesson({ ...editing, titleVi: event.target.value })}
-            />
-          </label>
-          <label>
-            Tên tiếng Anh
-            <input className="type-input" value={editing.titleEn} onChange={(event) => persistLesson({ ...editing, titleEn: event.target.value })} />
-          </label>
-          <label>
-            Chủ đề
-            <input className="type-input" value={editing.topic} onChange={(event) => persistLesson({ ...editing, topic: event.target.value })} />
-          </label>
-          <label>
-            Mô tả
-            <input className="type-input" value={editing.blurb} onChange={(event) => persistLesson({ ...editing, blurb: event.target.value })} />
-          </label>
+          <h2>{editing.titleVi}</h2>
+          <p className="meta">Bài tự chia 20 từ theo trình độ trong kho. Sửa từ ở dưới.</p>
           <label>
             Trình độ
             <select
@@ -289,8 +261,8 @@ export function AdminPage({
       </a>
       <section className="panel">
         <span className="badge">Quản trị</span>
-        <h2>Bài học</h2>
-        <p className="meta">Thêm, sửa từ, hoặc xóa bài. Thay đổi lưu trên máy này cho mọi tài khoản học.</p>
+        <h2>Kho từ · bài học</h2>
+        <p className="meta">Sửa từ hoặc xóa bài. Kho dùng chung trên máy này; bài được chia 20 từ theo A1/A2.</p>
         <button className="primary" type="button" onClick={addLesson}>
           Thêm bài mới
         </button>
@@ -315,10 +287,16 @@ export function AdminPage({
                 </span>
               </div>
               <h4>{lesson.titleVi}</h4>
-              <p className="meta">{lesson.topic}</p>
+              <p className="meta">
+                {lesson.cards
+                  .map((card) => card.front)
+                  .filter(Boolean)
+                  .slice(0, 6)
+                  .join(", ") || "Chưa có từ"}
+              </p>
             </div>
             <div className="admin-row">
-              <button className="ghost" type="button" onClick={() => setEditing({ ...lesson, id: lesson.id || `admin-${slugPart(lesson.titleVi)}` })}>
+              <button className="ghost" type="button" onClick={() => setEditing(lesson)}>
                 Sửa
               </button>
               <button className="ghost" type="button" onClick={() => removeLesson(lesson)}>
