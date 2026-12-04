@@ -3,10 +3,11 @@ import { confuseNote } from "../data/confuse";
 import { CEFR_LEVELS, CHECKPOINT_EVERY, PASS_SCORE, parseCefr, type CefrLevel } from "./cefr";
 import { persistCardImage } from "./pictures";
 import type { Flashcard, Lesson, WarehouseCard } from "./types";
-import { hydrateVocab, isPosTag } from "./vocab";
+import { hydrateVocab, isPosTag, isUsableVocab } from "./vocab";
 
 const KEY = "the-anh:warehouse:v1";
 const MIGRATED = "the-anh:warehouse-migrated:v1";
+const POS_CLEAN = "the-anh:warehouse-pos-clean:v2";
 const REMOVED = "the-anh:warehouse-removed:v1";
 export const DECK_EVENT = "the-anh-deck";
 
@@ -92,15 +93,19 @@ function hashCode(value: string) {
   return h;
 }
 
+function usableCard(card: WarehouseCard) {
+  return Boolean(card.front) && !isPosTag(card.front) && isUsableVocab(card);
+}
+
 export function mergeUnique(existing: WarehouseCard[], incoming: WarehouseCard[]) {
-  const next = existing.map(normalizeCard);
+  const next = existing.map(normalizeCard).filter(usableCard);
   const seen = new Set(next.map((card) => wordKey(card.front)).filter(Boolean));
   let added = 0;
   let skipped = 0;
   for (const raw of incoming) {
     const card = normalizeCard(raw);
     const key = wordKey(card.front);
-    if (!key || isPosTag(card.front)) continue;
+    if (!key || !usableCard(card)) continue;
     if (seen.has(key)) {
       skipped += 1;
       continue;
@@ -128,9 +133,24 @@ function decorate(card: Flashcard): Flashcard {
 
 export function allWarehouseCards(): WarehouseCard[] {
   const extras = loadWarehouse();
+  const cleaned = extras.map(normalizeCard).filter(usableCard);
+  if (
+    typeof localStorage !== "undefined" &&
+    extras.length > 0 &&
+    (cleaned.length !== extras.length || extras.some((card) => isPosTag(card.front) || card.front !== hydrateVocab(card as unknown as Record<string, unknown>).front))
+  ) {
+    try {
+      if (localStorage.getItem(POS_CLEAN) !== "1") {
+        saveWarehouse(cleaned);
+        localStorage.setItem(POS_CLEAN, "1");
+      }
+    } catch {
+      /* ignore quota */
+    }
+  }
   const removed = loadRemoved();
   const seed = seedCards.filter((card) => !removed.has(wordKey(card.front)));
-  return mergeUnique(extras, seed).cards;
+  return mergeUnique(cleaned, seed).cards;
 }
 
 export function buildLessons(cards: WarehouseCard[]): Lesson[] {

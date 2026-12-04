@@ -7,17 +7,15 @@ import { clearSession, createAccount, currentAccountId, loadAccounts, loginAccou
 import { lockAdmin, onDeckChange } from "./lib/admin";
 import { catalog, getLesson } from "./lib/catalog";
 import { parseDeckFile, warehouseCardsFromLessons } from "./lib/importDeck";
-import { recordReview } from "./lib/progress";
 import { levelClass } from "./lib/cefr";
 import { answersMatch, CHECKPOINT_EVERY, PASS_SCORE, passScoreFor } from "./lib/quiz";
 import { studyReminders } from "./lib/reminders";
-import { reviewCard } from "./lib/srs";
 import { localSimilarity, recognizeOnce, recorderMime, rmsOfBlob, speakUs, unlockSpeech } from "./lib/speak";
-import { buildQueue, formatMinutes, lessonGate, lessonStats, overallStats } from "./lib/stats";
+import { formatMinutes, lessonGate, lessonStats, overallStats } from "./lib/stats";
 import { addStudyTime, loadProgress, saveProgress } from "./lib/storage";
 import { lessonsFromWarehouse, mergeIntoWarehouse } from "./lib/warehouse";
 import { pullRemoteProgress, pushRemoteProgress } from "./lib/sync";
-import type { ConfuseNote, Flashcard, LocalAccount, Rating, UserProgress } from "./lib/types";
+import type { ConfuseNote, Flashcard, LocalAccount, UserProgress } from "./lib/types";
 import { cardWord, formatPos } from "./lib/vocab";
 
 function useHash() {
@@ -183,7 +181,7 @@ export function App() {
       {page === "bai" && lessonId ? (
         <LessonPage progress={progress} lessonId={lessonId} />
       ) : page === "hoc" && lessonId ? (
-        <StudyPage progress={progress} setProgress={setProgress} lessonId={lessonId} />
+        <StudyPage progress={progress} setProgress={setProgress} lessonId={lessonId} cardId={selectedCardId} />
       ) : page === "kiem-tra" ? (
         <QuizPage progress={progress} setProgress={setProgress} />
       ) : page === "viet" ? (
@@ -324,7 +322,10 @@ function HomePage({
         lesson.titleEn.toLowerCase().includes(needle) ||
         lesson.topic.toLowerCase().includes(needle) ||
         lesson.cards.some(
-          (card) => card.front.toLowerCase().includes(needle) || card.back.toLowerCase().includes(needle),
+          (card) =>
+            cardWord(card).toLowerCase().includes(needle) ||
+            card.back.toLowerCase().includes(needle) ||
+            card.front.toLowerCase().includes(needle),
         ),
     );
   }, [lessons, query]);
@@ -414,7 +415,7 @@ function HomePage({
             {overall.learningCards.map((card) => (
               <span key={card.id} className="word-chip">
                 <CardArt card={card} size="sm" alt="" />
-                {card.front}
+                {cardWord(card)}
               </span>
             ))}
           </div>
@@ -472,7 +473,7 @@ function HomePage({
                 </h4>
                 <p className="meta">
                   {stats.known} thuộc · {stats.learning} đang học · {stats.due} đến hạn
-                  {stats.knownCards.length ? ` · ${stats.knownCards.map((card) => card.front).slice(0, 4).join(", ")}` : ""}
+                  {stats.knownCards.length ? ` · ${stats.knownCards.map((card) => cardWord(card)).slice(0, 4).join(", ")}` : ""}
                 </p>
                 <div className="progress" aria-hidden="true">
                   <span style={{ width: `${stats.mastery}%` }} />
@@ -551,7 +552,7 @@ function LessonPage({ progress, lessonId }: { progress: UserProgress; lessonId: 
         ) : (
           <>
             <button className="primary" onClick={() => go(`/hoc/${lesson.id}`)}>
-              {stats.due > 0 ? `Ôn ${stats.due} thẻ đến hạn` : "Bắt đầu học"}
+              Học {lesson.cards.length} từ
             </button>
             <button className="ghost" onClick={() => go(`/viet/${lesson.id}`)}>
               Luyện viết từng từ
@@ -564,14 +565,14 @@ function LessonPage({ progress, lessonId }: { progress: UserProgress; lessonId: 
         <div className="word-list">
           {lesson.cards.map((card) =>
             gate.ok ? (
-              <button key={card.id} className="word-chip word-btn" onClick={() => go(`/viet/${lesson.id}/${card.id}`)}>
+              <button key={card.id} className="word-chip word-btn" onClick={() => go(`/hoc/${lesson.id}/${card.id}`)}>
                 <CardArt card={card} size="sm" alt="" />
-                {card.front}
+                {cardWord(card)}
               </button>
             ) : (
               <span key={card.id} className="word-chip">
                 <CardArt card={card} size="sm" alt="" />
-                {card.front}
+                {cardWord(card)}
               </span>
             ),
           )}
@@ -585,21 +586,32 @@ function StudyPage({
   progress,
   setProgress,
   lessonId,
+  cardId,
 }: {
   progress: UserProgress;
   setProgress: (next: UserProgress | ((prev: UserProgress) => UserProgress)) => void;
   lessonId: string;
+  cardId?: string;
 }) {
   const lesson = getLesson(progress, lessonId);
   const gate = lesson ? lessonGate(progress, lesson) : { ok: false, reason: "Không có bài." };
-  const [queue] = useState(() => (lesson && gate.ok ? buildQueue(progress, lesson) : []));
-  const [index, setIndex] = useState(0);
+  const cards = lesson?.cards ?? [];
+  const [index, setIndex] = useState(() => {
+    const found = cardId ? cards.findIndex((item) => item.id === cardId) : 0;
+    return found >= 0 ? found : 0;
+  });
   const [flipped, setFlipped] = useState(false);
-  const [startedAt] = useState(() => Date.now());
-  const [counts, setCounts] = useState({ again: 0, good: 0, easy: 0, reviewed: 0 });
-  const [done, setDone] = useState(false);
-  const card = queue[index];
-  const ticked = useRef(startedAt);
+  const ticked = useRef(Date.now());
+  const card = cards[index];
+
+  useEffect(() => {
+    if (!cardId || !lesson) return;
+    const found = lesson.cards.findIndex((item) => item.id === cardId);
+    if (found >= 0) {
+      setIndex(found);
+      setFlipped(false);
+    }
+  }, [cardId, lessonId]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -610,6 +622,16 @@ function StudyPage({
     }, 15000);
     return () => window.clearInterval(timer);
   }, [setProgress]);
+
+  function goWord(nextIndex: number) {
+    if (nextIndex < 0 || nextIndex >= cards.length) return;
+    setIndex(nextIndex);
+    setFlipped(false);
+  }
+
+  function toggleFlip() {
+    setFlipped((value) => !value);
+  }
 
   if (!lesson) return <p className="empty">Không tìm thấy bài.</p>;
   if (!gate.ok) {
@@ -625,80 +647,7 @@ function StudyPage({
     );
   }
 
-  function finish(nextCounts: typeof counts, nextProgress?: UserProgress) {
-    const now = Date.now();
-    const elapsed = Math.max(0, now - ticked.current);
-    ticked.current = now;
-    setDone(true);
-    setProgress((prev) => {
-      const base = nextProgress ?? prev;
-      return addStudyTime(
-        {
-          ...base,
-          sessions: [
-            {
-              id: `${startedAt}`,
-              lessonId,
-              startedAt,
-              endedAt: now,
-              durationMs: now - startedAt,
-              reviewed: nextCounts.reviewed,
-              again: nextCounts.again,
-              good: nextCounts.good,
-              easy: nextCounts.easy,
-            },
-            ...base.sessions,
-          ].slice(0, 80),
-        },
-        elapsed,
-        now,
-      );
-    });
-  }
-
-  function rate(rating: Rating) {
-    if (!card || done) return;
-    const now = Date.now();
-    let triggered = false;
-    setProgress((prev) => {
-      const next = recordReview(prev, card.id, lessonId, reviewCard(prev.cards[card.id], rating, now), now);
-      triggered = Boolean(next.pendingQuiz) && !prev.pendingQuiz;
-      return next;
-    });
-    const nextCounts = { ...counts, [rating]: counts[rating] + 1, reviewed: counts.reviewed + 1 };
-    setCounts(nextCounts);
-    setFlipped(false);
-    if (triggered) {
-      finish(nextCounts);
-      go("/kiem-tra");
-      return;
-    }
-    if (index + 1 >= queue.length) finish(nextCounts);
-    else setIndex(index + 1);
-  }
-
-  if (done) {
-    const stats = lessonStats(progress, lesson);
-    return (
-      <section className="panel done">
-        <h2>Đã lưu phiên học</h2>
-        <p className="meta">
-          {counts.reviewed} thẻ · {stats.known}/{stats.total} thuộc
-        </p>
-        {progress.pendingQuiz ? (
-          <button className="primary" onClick={() => go("/kiem-tra")}>
-            Làm bài kiểm tra
-          </button>
-        ) : (
-          <button className="primary" onClick={() => go("/")}>
-            Xem tiến độ
-          </button>
-        )}
-      </section>
-    );
-  }
-
-  if (!card) return <p className="empty">Hết thẻ trong phiên này.</p>;
+  if (!card) return <p className="empty">Bài này chưa có từ.</p>;
 
   return (
     <>
@@ -707,27 +656,23 @@ function StudyPage({
       </a>
       <div className="study-head">
         <span>
-          Thẻ {index + 1}/{queue.length} · lô{" "}
-          {Math.min(
-            CHECKPOINT_EVERY,
-            progress.reviewBatch.length + (card && !progress.reviewBatch.includes(card.id) ? 1 : 0),
-          )}
-          /{CHECKPOINT_EVERY}
+          Từ {index + 1}/{cards.length}
         </span>
-        <span>{flipped ? "Bạn nhớ thế nào?" : "Chạm để lật"}</span>
+        <span>{flipped ? "Chạm thẻ để xem tiếng Anh" : "Chạm thẻ để xem nghĩa"}</span>
       </div>
       <div className="progress" style={{ marginBottom: 14 }}>
-        <span style={{ width: `${(index / Math.max(1, queue.length)) * 100}%` }} />
+        <span style={{ width: `${((index + 1) / Math.max(1, cards.length)) * 100}%` }} />
       </div>
       <div
         className={`flip-card ${flipped ? "flipped" : ""}`}
         role="button"
         tabIndex={0}
-        onClick={() => setFlipped(true)}
+        aria-pressed={flipped}
+        onClick={toggleFlip}
         onKeyDown={(event) => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
-            setFlipped(true);
+            toggleFlip();
           }
         }}
       >
@@ -741,23 +686,14 @@ function StudyPage({
           </div>
         </div>
       </div>
-      {flipped ? (
-        <div className="rates">
-          <button className="rate again" onClick={() => rate("again")}>
-            Lại<small>Chưa thuộc</small>
-          </button>
-          <button className="rate good" onClick={() => rate("good")}>
-            Tốt<small>Nhớ được</small>
-          </button>
-          <button className="rate easy" onClick={() => rate("easy")}>
-            Dễ<small>Rất chắc</small>
-          </button>
-        </div>
-      ) : (
-        <button className="primary" onClick={() => setFlipped(true)}>
-          Lật thẻ
+      <div className="study-nav">
+        <button className="nav-arrow" type="button" disabled={index === 0} onClick={() => goWord(index - 1)}>
+          ← Trước
         </button>
-      )}
+        <button className="nav-arrow" type="button" disabled={index + 1 >= cards.length} onClick={() => goWord(index + 1)}>
+          Sau →
+        </button>
+      </div>
     </>
   );
 }
@@ -946,7 +882,7 @@ function WritePage({
   const stats = progress.writeScores[card.id];
 
   function check() {
-    const ok = answersMatch(typed, card.front);
+    const ok = answersMatch(typed, cardWord(card) || card.front);
     setResult(ok ? "ok" : "no");
     setProgress((prev) => ({
       ...prev,
@@ -1018,7 +954,7 @@ function WritePage({
           </label>
           {result !== "idle" && (
             <p className={`write-feedback ${result}`}>
-              {result === "ok" ? "Đúng rồi." : "Chưa đúng."} Từ: <strong>{card.front}</strong>
+              {result === "ok" ? "Đúng rồi." : "Chưa đúng."} Từ: <strong>{cardWord(card) || card.front}</strong>
               {card.phonetic ? ` ${card.phonetic}` : ""}
             </p>
           )}
@@ -1039,7 +975,7 @@ function WritePage({
           return (
             <button key={item.id} className={`word-btn ${item.id === card.id ? "on" : ""}`} onClick={() => setActiveId(item.id)}>
               <CardArt card={item} size="sm" alt="" />
-              {item.front}
+              {cardWord(item)}
               {score ? ` · ${score.correct}/${score.tries}` : ""}
             </button>
           );
@@ -1086,7 +1022,7 @@ function SpeakPage({
     unlockSpeech();
     setStatus("Đang phát mẫu giọng Mỹ…");
     try {
-      expectedMs.current = await speakUs(card.front);
+      expectedMs.current = await speakUs(cardWord(card) || card.front);
       setStatus("Mẫu US English. Bấm ghi âm và nói từ đó.");
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Không phát được mẫu.");
@@ -1117,7 +1053,7 @@ function SpeakPage({
       setBlobUrl(url);
       const { rms, durationMs } = await rmsOfBlob(blob);
       const transcript = navigator.onLine ? await recognizeOnce("en-US") : null;
-      const result = localSimilarity(rms, durationMs, expectedMs.current, transcript ?? undefined, card.front);
+      const result = localSimilarity(rms, durationMs, expectedMs.current, transcript ?? undefined, cardWord(card) || card.front);
       setScore(result.score);
       setStatus(result.note + (transcript ? ` Nghe được: “${transcript}”.` : ""));
       setProgress((prev) => ({
@@ -1144,9 +1080,9 @@ function SpeakPage({
       </a>
       <section className="panel">
         <span className="badge">Phát âm Mỹ · trên máy</span>
-        <CardArt card={card} size="md" alt={card.front} />
+        <CardArt card={card} size="md" alt={cardWord(card) || card.front} />
         <h2 className="en" style={{ fontSize: 36 }}>
-          {card.front}
+          {cardWord(card)}
         </h2>
         <p className="phonetic">{card.phonetic}</p>
         <p className="meta">{card.back}</p>
@@ -1177,7 +1113,7 @@ function SpeakPage({
         {lesson.cards.map((item) => (
           <button key={item.id} className={`word-btn ${item.id === card.id ? "on" : ""}`} onClick={() => setCardId(item.id)}>
             <CardArt card={item} size="sm" alt="" />
-            {item.front}
+            {cardWord(item)}
             {progress.speakScores[item.id] ? ` · ${progress.speakScores[item.id].score}` : ""}
           </button>
         ))}

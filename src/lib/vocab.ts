@@ -5,16 +5,20 @@ export type LooseVocab = Record<string, unknown>;
 const POS_CANON: Record<string, string> = {
   n: "n",
   noun: "n",
+  nouns: "n",
   danh: "n",
   danhtu: "n",
   v: "v",
   verb: "v",
+  verbs: "v",
   dongtu: "v",
   adj: "adj",
   adjective: "adj",
+  adjectives: "adj",
   tinhtu: "adj",
   adv: "adv",
   adverb: "adv",
+  adverbs: "adv",
   trangtu: "adv",
   prep: "prep",
   preposition: "prep",
@@ -53,6 +57,17 @@ export const POS_LABEL_VI: Record<string, string> = {
   phrase: "cụm từ",
 };
 
+const SHORT_CODE = "n|v|adj|adv|prep|pron|conj|det|art|int|interj|phr";
+const POS_TOKEN = `${SHORT_CODE}|phrase|noun|verb|adverb|adjective`;
+const POS_CLUSTER_RE = new RegExp(
+  String.raw`[\(\[]\s*(?:${POS_TOKEN})(?:\s*[,/&+|]\s*(?:${POS_TOKEN}))*\s*[\)\]]`,
+  "gi",
+);
+const POS_ONLY_RE = new RegExp(
+  String.raw`^(?:\s*(?:[\(\[]\s*(?:${POS_TOKEN})(?:\s*[,/&+|.]+\s*(?:${POS_TOKEN}))*\s*[\)\]]|(?:${SHORT_CODE}))\s*[,/&+|.]*)+$`,
+  "i",
+);
+
 function raw(value: unknown) {
   return String(value ?? "").replace(/\s+/g, " ").trim();
 }
@@ -68,12 +83,46 @@ function posKey(value: string) {
 
 const SHORT_POS = new Set(["n", "v", "adj", "adv", "prep", "pron", "conj", "det", "art", "int", "interj", "phr"]);
 
+export function extractPosTokens(value: string): string[] {
+  const found: string[] = [];
+  const seen = new Set<string>();
+  const text = raw(value);
+  if (!text) return found;
+  const add = (token: string) => {
+    const canon = POS_CANON[posKey(token)];
+    if (!canon || seen.has(canon)) return;
+    seen.add(canon);
+    found.push(canon);
+  };
+  for (const match of text.matchAll(POS_CLUSTER_RE)) {
+    const inner = match[0].replace(/^[(\[]|[)\]]$/g, "");
+    for (const part of inner.split(/[,/&+|]+/)) add(part);
+  }
+  if (!found.length && POS_ONLY_RE.test(text)) {
+    for (const part of text.split(/[,/&+|.\s()[\]]+/)) add(part);
+  }
+  return found;
+}
+
+export function stripPosClusters(value: string) {
+  return raw(value)
+    .replace(POS_CLUSTER_RE, " ")
+    .replace(/\s+[,;:/]+\s*$/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function isPosTag(value: string) {
-  // Only short codes. "noun" / "verb" / "phrase" are real English headwords in the deck.
-  return SHORT_POS.has(posKey(value));
+  const text = raw(value);
+  if (!text) return false;
+  if (SHORT_POS.has(posKey(text))) return true;
+  if (POS_ONLY_RE.test(text) && extractPosTokens(text).length > 0) return true;
+  return !stripPosClusters(text) && extractPosTokens(text).length > 0;
 }
 
 export function canonPos(value: string) {
+  const tokens = extractPosTokens(value);
+  if (tokens.length) return tokens.join(",");
   return POS_CANON[posKey(value)] || "";
 }
 
@@ -101,10 +150,28 @@ function guessPos(word: string) {
 }
 
 export function formatPos(pos: string) {
-  const canon = canonPos(pos);
-  if (!canon) return "";
-  const vi = POS_LABEL_VI[canon] || canon;
-  return `${vi} (${canon}.)`;
+  const tokens = extractPosTokens(pos).length ? extractPosTokens(pos) : pos.split(",").map((part) => POS_CANON[posKey(part)] || "").filter(Boolean);
+  const unique = [...new Set(tokens)];
+  return unique
+    .map((canon) => {
+      const vi = POS_LABEL_VI[canon] || canon;
+      return `${vi} (${canon}.)`;
+    })
+    .join(", ");
+}
+
+function recoverEnglish(record: LooseVocab, currentVi: string) {
+  const candidates = [
+    first(record, ["word", "english", "term", "vocabulary", "tuvung"]),
+    first(record, ["front", "en"]),
+    first(record, ["example", "exampleEn", "example_en"]),
+    currentVi,
+  ];
+  for (const value of candidates) {
+    const cleaned = stripPosClusters(value);
+    if (cleaned && !isPosTag(cleaned) && looksEnglish(cleaned)) return cleaned;
+  }
+  return "";
 }
 
 export function hydrateVocab(record: LooseVocab) {
@@ -112,28 +179,26 @@ export function hydrateVocab(record: LooseVocab) {
   const explicitFront = first(record, ["front", "en"]);
   const explicitPos = canonPos(first(record, ["pos", "partOfSpeech", "part_of_speech", "wordclass", "loaitu"]));
   let vi = first(record, ["vi", "vietnamese", "meaning", "gloss", "dich", "back"]);
-  let word = explicitWord || explicitFront;
-  let pos = explicitPos;
+  const clustered = [...new Set([...extractPosTokens(explicitWord), ...extractPosTokens(explicitFront)])];
+  const wordCandidates = [explicitWord, explicitFront]
+    .map(stripPosClusters)
+    .filter((value) => value && !isPosTag(value) && looksEnglish(value));
+  let word = wordCandidates[0] || "";
+  let pos = explicitPos || clustered.join(",");
 
-  // Seed/import put POS in the word column (n / N / noun) and the English headword elsewhere.
-  if (isPosTag(word)) {
-    pos = pos || canonPos(word);
-    const recovered = [explicitWord, first(record, ["english", "term", "vocabulary"]), explicitFront, vi].find(
-      (value) => value && !isPosTag(value) && looksEnglish(value),
-    );
+  if (!word) {
+    pos = pos || clustered.join(",") || canonPos(explicitWord || explicitFront);
+    const recovered = recoverEnglish(record, vi);
     if (recovered) {
       if (vi === recovered) vi = first(record, ["vi", "vietnamese", "meaning", "gloss"]);
       if (vi === recovered) vi = "";
       word = recovered;
-    } else {
-      word = "";
     }
   }
 
-  // Gloss rendered as the headword (Vietnamese on the front, English on the back).
   if (word && vi && looksVietnamese(word) && looksEnglish(vi) && !looksVietnamese(vi)) {
     const swap = word;
-    word = vi;
+    word = stripPosClusters(vi);
     vi = swap;
   }
 
@@ -154,11 +219,12 @@ export function hydrateVocab(record: LooseVocab) {
 }
 
 export function cardWord(card: { front?: string; word?: string }) {
-  return (card.front || card.word || "").trim();
+  const value = stripPosClusters(card.front || card.word || "");
+  return isPosTag(value) ? "" : value;
 }
 
-export function cardPos(card: { pos?: string }) {
-  return canonPos(card.pos || "");
+export function cardPos(card: { pos?: string; front?: string; word?: string }) {
+  return canonPos(card.pos || "") || extractPosTokens(card.front || card.word || "").join(",");
 }
 
 export function cardIpa(card: { phonetic?: string; ipa?: string }) {
@@ -167,4 +233,9 @@ export function cardIpa(card: { phonetic?: string; ipa?: string }) {
 
 export function cardVi(card: { back?: string; vi?: string }) {
   return (card.back || card.vi || "").trim();
+}
+
+export function isUsableVocab(card: { front?: string; word?: string }) {
+  const word = cardWord(card);
+  return Boolean(word) && looksEnglish(word);
 }
