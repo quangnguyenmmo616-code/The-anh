@@ -428,6 +428,7 @@ button {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 18px;
+  margin-bottom: 24px;
 }
 
 .word-list span,
@@ -542,11 +543,33 @@ button {
   border: 0;
   text-align: inherit;
   color: inherit;
+  cursor: pointer;
+}
+
+.study-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.nav-arrow {
+  min-height: var(--tap);
+  border-radius: 16px;
+  border: 1px solid rgba(31, 92, 77, 0.25);
+  background: var(--card);
+  color: var(--forest);
+  font-weight: 600;
+}
+
+.nav-arrow:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 .flip-inner {
   position: relative;
-  min-height: 400px;
+  min-height: 470px;
   transform-style: preserve-3d;
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -557,7 +580,7 @@ button {
 
 .face {
   position: relative;
-  min-height: 400px;
+  min-height: 470px;
   transform: rotateY(0deg);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
@@ -577,10 +600,10 @@ button {
   position: absolute;
   inset: 0;
   height: max-content;
-  min-height: 100%;
+  min-height: 470px;
   transform: rotateY(180deg);
   background: linear-gradient(180deg, #fffdf9, #f4efe6);
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .flip-card.flipped .face:not(.back) {
@@ -592,6 +615,7 @@ button {
   position: relative;
   inset: auto;
   height: auto;
+  min-height: 470px;
 }
 
 .hint {
