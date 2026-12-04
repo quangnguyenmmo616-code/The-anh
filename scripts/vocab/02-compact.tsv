@@ -1,0 +1,949 @@
+# front	pos	back	level	topic
+shop	n	cửa hàng	A1	Thành phố
+store	n	cửa tiệm lớn	A1	Thành phố
+bank	n	ngân hàng	A1	Thành phố
+hospital	n	bệnh viện	A1	Thành phố
+hotel	n	khách sạn	A1	Thành phố
+restaurant	n	nhà hàng	A1	Thành phố
+park	n	công viên	A1	Thành phố
+bridge	n	cây cầu	A1	Thành phố
+river	n	dòng sông	A1	Thành phố
+city	n	thành phố	A1	Thành phố
+town	n	thị trấn	A1	Thành phố
+village	n	làng	A1	Thành phố
+farm	n	nông trại	A1	Thành phố
+factory	n	nhà máy	A1	Thành phố
+office	n	văn phòng	A1	Thành phố
+church	n	nhà thờ	A1	Thành phố
+museum	n	bảo tàng	A1	Thành phố
+cinema	n	rạp chiếu phim	A1	Thành phố
+theater	n	nhà hát	A1	Thành phố
+zoo	n	sở thú	A1	Thành phố
+car	n	ô tô	A1	Giao thông
+bike	n	xe đạp	A1	Giao thông
+train	n	tàu hỏa	A1	Giao thông
+plane	n	máy bay	A1	Giao thông
+boat	n	thuyền	A1	Giao thông
+truck	n	xe tải	A1	Giao thông
+road	n	đường	A1	Giao thông
+traffic	n	giao thông	A1	Giao thông
+light	n	đèn giao thông	A1	Giao thông
+driver	n	tài xế	A1	Giao thông
+passenger	n	hành khách	A1	Giao thông
+ticket	n	vé	A1	Giao thông
+journey	n	hành trình	A1	Giao thông
+trip	n	chuyến đi	A1	Giao thông
+path	n	lối đi	A1	Giao thông
+highway	n	đường cao tốc	A1	Giao thông
+garage	n	nhà để xe	A1	Giao thông
+parking	n	chỗ đỗ xe	A1	Giao thông
+engine	n	động cơ	A1	Giao thông
+fuel	n	nhiên liệu	A1	Giao thông
+sun	n	mặt trời	A1	Thời tiết
+rain	n	mưa	A1	Thời tiết
+wind	n	gió	A1	Thời tiết
+cloud	n	mây	A1	Thời tiết
+snow	n	tuyết	A1	Thời tiết
+storm	n	bão	A1	Thời tiết
+heat	n	nóng	A1	Thời tiết
+cold	n	lạnh	A1	Thời tiết
+ice	n	băng	A1	Thời tiết
+fog	n	sương mù	A1	Thời tiết
+thunder	n	sấm	A1	Thời tiết
+lightning	n	chớp	A1	Thời tiết
+sky	n	bầu trời	A1	Thời tiết
+air	n	không khí	A1	Thời tiết
+temperature	n	nhiệt độ	A1	Thời tiết
+climate	n	khí hậu	A1	Thời tiết
+flood	n	lũ	A1	Thời tiết
+drought	n	hạn hán	A1	Thời tiết
+season	n	mùa	A1	Thời tiết
+weather	n	thời tiết	A1	Thời tiết
+tree	n	cây	A1	Thiên nhiên
+flower	n	hoa	A1	Thiên nhiên
+grass	n	cỏ	A1	Thiên nhiên
+mountain	n	núi	A1	Thiên nhiên
+hill	n	đồi	A1	Thiên nhiên
+forest	n	rừng	A1	Thiên nhiên
+sea	n	biển	A1	Thiên nhiên
+lake	n	hồ	A1	Thiên nhiên
+beach	n	bãi biển	A1	Thiên nhiên
+island	n	hòn đảo	A1	Thiên nhiên
+rock	n	đá	A1	Thiên nhiên
+sand	n	cát	A1	Thiên nhiên
+field	n	cánh đồng	A1	Thiên nhiên
+plant	n	cây trồng	A1	Thiên nhiên
+leaf	n	lá	A1	Thiên nhiên
+branch	n	cành	A1	Thiên nhiên
+root	n	rễ	A1	Thiên nhiên
+stone	n	hòn đá	A1	Thiên nhiên
+earth	n	đất	A1	Thiên nhiên
+nature	n	thiên nhiên	A1	Thiên nhiên
+dog	n	chó	A1	Động vật
+cat	n	mèo	A1	Động vật
+bird	n	chim	A1	Động vật
+horse	n	ngựa	A1	Động vật
+cow	n	bò	A1	Động vật
+pig	n	lợn	A1	Động vật
+sheep	n	cừu	A1	Động vật
+chicken animal	n	gà	A1	Động vật
+fish animal	n	cá	A1	Động vật
+mouse	n	chuột	A1	Động vật
+snake	n	rắn	A1	Động vật
+lion	n	sư tử	A1	Động vật
+tiger	n	hổ	A1	Động vật
+elephant	n	voi	A1	Động vật
+monkey	n	khỉ	A1	Động vật
+bear	n	gấu	A1	Động vật
+whale	n	cá voi	A1	Động vật
+dolphin	n	cá heo	A1	Động vật
+insect	n	côn trùng	A1	Động vật
+animal	n	động vật	A1	Động vật
+red	adj	đỏ	A1	Màu sắc
+blue	adj	xanh dương	A1	Màu sắc
+green	adj	xanh lá	A1	Màu sắc
+yellow	adj	vàng	A1	Màu sắc
+black	adj	đen	A1	Màu sắc
+white	adj	trắng	A1	Màu sắc
+brown	adj	nâu	A1	Màu sắc
+pink	adj	hồng	A1	Màu sắc
+orange	adj	cam	A1	Màu sắc
+gray	adj	xám	A1	Màu sắc
+purple	adj	tím	A1	Màu sắc
+gold	adj	vàng kim	A1	Màu sắc
+silver	adj	bạc	A1	Màu sắc
+dark	adj	tối	A1	Màu sắc
+light	adj	sáng	A1	Màu sắc
+bright	adj	rực	A1	Màu sắc
+pale	adj	nhạt	A1	Màu sắc
+colorful	adj	sặc sỡ	A1	Màu sắc
+dull	adj	xỉn	A1	Màu sắc
+shiny	adj	bóng	A1	Màu sắc
+one	n	một	A1	Số đếm
+two	n	hai	A1	Số đếm
+three	n	ba	A1	Số đếm
+four	n	bốn	A1	Số đếm
+five	n	năm	A1	Số đếm
+six	n	sáu	A1	Số đếm
+seven	n	bảy	A1	Số đếm
+eight	n	tám	A1	Số đếm
+nine	n	chín	A1	Số đếm
+ten	n	mười	A1	Số đếm
+eleven	n	mười một	A1	Số đếm
+twelve	n	mười hai	A1	Số đếm
+thirteen	n	mười ba	A1	Số đếm
+fourteen	n	mười bốn	A1	Số đếm
+fifteen	n	mười lăm	A1	Số đếm
+twenty	n	hai mươi	A1	Số đếm
+thirty	n	ba mươi	A1	Số đếm
+forty	n	bốn mươi	A1	Số đếm
+fifty	n	năm mươi	A1	Số đếm
+hundred	n	một trăm	A1	Số đếm
+second	n	giây	A1	Thời gian thêm
+day	n	ngày	A1	Thời gian thêm
+date	n	ngày tháng	A1	Thời gian thêm
+birthday	n	sinh nhật	A1	Thời gian thêm
+calendar	n	lịch	A1	Thời gian thêm
+clock	n	đồng hồ	A1	Thời gian thêm
+watch time	n	đồng hồ đeo tay	A1	Thời gian thêm
+afternoon	n	buổi chiều	A1	Thời gian thêm
+midnight	n	nửa đêm	A1	Thời gian thêm
+noon	n	buổi trưa	A1	Thời gian thêm
+dawn	n	bình minh	A1	Thời gian thêm
+dusk	n	chạng vạng	A1	Thời gian thêm
+holiday	n	ngày lễ	A1	Thời gian thêm
+vacation	n	kỳ nghỉ	A1	Thời gian thêm
+appointment	n	cuộc hẹn	A1	Thời gian thêm
+deadline	n	hạn chót	A1	Thời gian thêm
+schedule	n	lịch trình	A1	Thời gian thêm
+neighbor	n	hàng xóm	A1	Gia đình thêm
+guest	n	khách	A1	Gia đình thêm
+host	n	chủ nhà	A1	Gia đình thêm
+owner	n	chủ sở hữu	A1	Gia đình thêm
+stranger	n	người lạ	A1	Gia đình thêm
+adult	n	người lớn	A1	Gia đình thêm
+teenager	n	thiếu niên	A1	Gia đình thêm
+youth	n	thanh niên	A1	Gia đình thêm
+couple	n	cặp đôi	A1	Gia đình thêm
+marriage	n	hôn nhân	A1	Gia đình thêm
+wedding	n	đám cưới	A1	Gia đình thêm
+birthday party	n	tiệc sinh nhật	A1	Gia đình thêm
+relative	n	họ hàng	A1	Gia đình thêm
+guest house	n	nhà khách	A1	Gia đình thêm
+roommate	n	bạn cùng phòng	A1	Gia đình thêm
+partner	n	đối tác	A1	Gia đình thêm
+teammate	n	đồng đội	A1	Gia đình thêm
+classmate	n	bạn cùng lớp	A1	Gia đình thêm
+colleague	n	đồng nghiệp	A1	Gia đình thêm
+boss	n	sếp	A1	Gia đình thêm
+apple	n	táo	A1	Thức ăn thêm
+banana	n	chuối	A1	Thức ăn thêm
+orange fruit	n	cam	A1	Thức ăn thêm
+grape	n	nho	A1	Thức ăn thêm
+mango	n	xoài	A1	Thức ăn thêm
+lemon	n	chanh	A1	Thức ăn thêm
+salt	n	muối	A1	Thức ăn thêm
+sugar	n	đường	A1	Thức ăn thêm
+oil	n	dầu	A1	Thức ăn thêm
+egg	n	trứng	A1	Thức ăn thêm
+butter	n	bơ	A1	Thức ăn thêm
+cheese	n	phô mai	A1	Thức ăn thêm
+soup	n	súp	A1	Thức ăn thêm
+salad	n	salad	A1	Thức ăn thêm
+cake	n	bánh ngọt	A1	Thức ăn thêm
+cookie	n	bánh quy	A1	Thức ăn thêm
+chocolate	n	sô cô la	A1	Thức ăn thêm
+ice cream	n	kem	A1	Thức ăn thêm
+juice	n	nước ép	A1	Thức ăn thêm
+snack	n	đồ ăn vặt	A1	Thức ăn thêm
+go	v	đi	A1	Động từ hàng ngày 1
+come	v	đến	A1	Động từ hàng ngày 1
+see	v	nhìn thấy	A1	Động từ hàng ngày 1
+look	v	nhìn	A1	Động từ hàng ngày 1
+watch	v	xem	A1	Động từ hàng ngày 1
+listen	v	lắng nghe	A1	Động từ hàng ngày 1
+talk	v	nói chuyện	A1	Động từ hàng ngày 1
+speak	v	nói	A1	Động từ hàng ngày 1
+read	v	đọc	A1	Động từ hàng ngày 1
+write	v	viết	A1	Động từ hàng ngày 1
+open	v	mở	A1	Động từ hàng ngày 1
+close	v	đóng	A1	Động từ hàng ngày 1
+give	v	đưa	A1	Động từ hàng ngày 1
+take	v	lấy	A1	Động từ hàng ngày 1
+put	v	đặt	A1	Động từ hàng ngày 1
+get	v	nhận được	A1	Động từ hàng ngày 1
+make	v	làm ra	A1	Động từ hàng ngày 1
+do	v	làm	A1	Động từ hàng ngày 1
+use	v	dùng	A1	Động từ hàng ngày 1
+help	v	giúp	A1	Động từ hàng ngày 1
+start	v	bắt đầu	A1	Động từ hàng ngày 2
+finish	v	kết thúc	A1	Động từ hàng ngày 2
+begin	v	khởi đầu	A1	Động từ hàng ngày 2
+end	v	chấm dứt	A1	Động từ hàng ngày 2
+wait	v	đợi	A1	Động từ hàng ngày 2
+stay	v	ở lại	A1	Động từ hàng ngày 2
+live	v	sống	A1	Động từ hàng ngày 2
+move	v	di chuyển	A1	Động từ hàng ngày 2
+run	v	chạy	A1	Động từ hàng ngày 2
+jump	v	nhảy	A1	Động từ hàng ngày 2
+swim	v	bơi	A1	Động từ hàng ngày 2
+cook	v	nấu	A1	Động từ hàng ngày 2
+clean	v	dọn	A1	Động từ hàng ngày 2
+wash	v	rửa	A1	Động từ hàng ngày 2
+buy	v	mua	A1	Động từ hàng ngày 2
+sell	v	bán	A1	Động từ hàng ngày 2
+pay	v	trả tiền	A1	Động từ hàng ngày 2
+cost	v	có giá	A1	Động từ hàng ngày 2
+choose	v	chọn	A1	Động từ hàng ngày 2
+decide	v	quyết định	A1	Động từ hàng ngày 2
+need	v	cần	A1	Động từ hàng ngày 3
+want	v	muốn	A1	Động từ hàng ngày 3
+like	v	thích	A1	Động từ hàng ngày 3
+love	v	yêu	A1	Động từ hàng ngày 3
+hate	v	ghét	A1	Động từ hàng ngày 3
+prefer	v	thích hơn	A1	Động từ hàng ngày 3
+enjoy	v	thưởng thức	A1	Động từ hàng ngày 3
+remember	v	nhớ	A1	Động từ hàng ngày 3
+forget	v	quên	A1	Động từ hàng ngày 3
+learn	v	học	A1	Động từ hàng ngày 3
+teach	v	dạy	A1	Động từ hàng ngày 3
+study	v	học tập	A1	Động từ hàng ngày 3
+practice	v	luyện	A1	Động từ hàng ngày 3
+try	v	thử	A1	Động từ hàng ngày 3
+find	v	tìm	A1	Động từ hàng ngày 3
+lose	v	làm mất	A1	Động từ hàng ngày 3
+keep	v	giữ	A1	Động từ hàng ngày 3
+hold	v	cầm	A1	Động từ hàng ngày 3
+carry	v	mang	A1	Động từ hàng ngày 3
+send	v	gửi	A1	Động từ hàng ngày 3
+think	v	nghĩ	A2	Động từ hàng ngày 4
+know	v	biết	A2	Động từ hàng ngày 4
+understand	v	hiểu	A2	Động từ hàng ngày 4
+believe	v	tin	A2	Động từ hàng ngày 4
+hope	v	hy vọng	A2	Động từ hàng ngày 4
+wish	v	ước	A2	Động từ hàng ngày 4
+feel	v	cảm thấy	A2	Động từ hàng ngày 4
+seem	v	có vẻ	A2	Động từ hàng ngày 4
+become	v	trở thành	A2	Động từ hàng ngày 4
+change	v	thay đổi	A2	Động từ hàng ngày 4
+grow	v	lớn lên	A2	Động từ hàng ngày 4
+happen	v	xảy ra	A2	Động từ hàng ngày 4
+continue	v	tiếp tục	A2	Động từ hàng ngày 4
+stop verb	v	dừng	A2	Động từ hàng ngày 4
+allow	v	cho phép	A2	Động từ hàng ngày 4
+refuse	v	từ chối	A2	Động từ hàng ngày 4
+agree	v	đồng ý	A2	Động từ hàng ngày 4
+disagree	v	không đồng ý	A2	Động từ hàng ngày 4
+promise	v	hứa	A2	Động từ hàng ngày 4
+warn	v	cảnh báo	A2	Động từ hàng ngày 4
+ask	v	hỏi	A2	Động từ hàng ngày 5
+tell	v	kể	A2	Động từ hàng ngày 5
+answer verb	v	trả lời	A2	Động từ hàng ngày 5
+call	v	gọi	A2	Động từ hàng ngày 5
+invite	v	mời	A2	Động từ hàng ngày 5
+visit	v	thăm	A2	Động từ hàng ngày 5
+meet	v	gặp	A2	Động từ hàng ngày 5
+join	v	tham gia	A2	Động từ hàng ngày 5
+leave	v	rời	A2	Động từ hàng ngày 5
+arrive	v	đến nơi	A2	Động từ hàng ngày 5
+return	v	trở về	A2	Động từ hàng ngày 5
+enter	v	đi vào	A2	Động từ hàng ngày 5
+exit	v	đi ra	A2	Động từ hàng ngày 5
+follow	v	theo	A2	Động từ hàng ngày 5
+lead	v	dẫn	A2	Động từ hàng ngày 5
+build	v	xây	A2	Động từ hàng ngày 5
+break verb	v	làm vỡ	A2	Động từ hàng ngày 5
+fix	v	sửa	A2	Động từ hàng ngày 5
+repair	v	sửa chữa	A2	Động từ hàng ngày 5
+cut	v	cắt	A2	Động từ hàng ngày 6
+hit	v	đánh	A2	Động từ hàng ngày 6
+push	v	đẩy	A2	Động từ hàng ngày 6
+pull	v	kéo	A2	Động từ hàng ngày 6
+throw	v	ném	A2	Động từ hàng ngày 6
+catch	v	bắt	A2	Động từ hàng ngày 6
+kick	v	đá	A2	Động từ hàng ngày 6
+climb	v	leo	A2	Động từ hàng ngày 6
+fall	v	ngã	A2	Động từ hàng ngày 6
+sit	v	ngồi	A2	Động từ hàng ngày 6
+stand	v	đứng	A2	Động từ hàng ngày 6
+lie verb	v	nằm	A2	Động từ hàng ngày 6
+sleep verb	v	ngủ	A2	Động từ hàng ngày 6
+wake	v	thức	A2	Động từ hàng ngày 6
+rest	v	nghỉ	A2	Động từ hàng ngày 6
+work verb	v	làm việc	A2	Động từ hàng ngày 6
+play	v	chơi	A2	Động từ hàng ngày 6
+sing	v	hát	A2	Động từ hàng ngày 6
+dance	v	nhảy	A2	Động từ hàng ngày 6
+draw	v	vẽ	A2	Động từ hàng ngày 6
+count	v	đếm	A2	Động từ hàng ngày 7
+measure	v	đo	A2	Động từ hàng ngày 7
+weigh	v	cân	A2	Động từ hàng ngày 7
+check	v	kiểm tra	A2	Động từ hàng ngày 7
+test verb	v	thử nghiệm	A2	Động từ hàng ngày 7
+compare	v	so sánh	A2	Động từ hàng ngày 7
+share	v	chia sẻ	A2	Động từ hàng ngày 7
+save	v	tiết kiệm	A2	Động từ hàng ngày 7
+spend	v	tiêu	A2	Động từ hàng ngày 7
+borrow	v	mượn	A2	Động từ hàng ngày 7
+lend	v	cho mượn	A2	Động từ hàng ngày 7
+owe	v	nợ	A2	Động từ hàng ngày 7
+rent	v	thuê	A2	Động từ hàng ngày 7
+book verb	v	đặt chỗ	A2	Động từ hàng ngày 7
+order	v	gọi món	A2	Động từ hàng ngày 7
+cancel	v	hủy	A2	Động từ hàng ngày 7
+delay	v	hoãn	A2	Động từ hàng ngày 7
+miss	v	nhỡ	A2	Động từ hàng ngày 7
+avoid	v	tránh	A2	Động từ hàng ngày 7
+explain	v	giải thích	A2	Động từ hàng ngày 8
+describe	v	mô tả	A2	Động từ hàng ngày 8
+discuss	v	thảo luận	A2	Động từ hàng ngày 8
+argue	v	tranh cãi	A2	Động từ hàng ngày 8
+complain	v	phàn nàn	A2	Động từ hàng ngày 8
+suggest	v	đề nghị	A2	Động từ hàng ngày 8
+offer	v	đưa ra	A2	Động từ hàng ngày 8
+accept verb	v	chấp nhận	A2	Động từ hàng ngày 8
+refuse verb	v	từ chối	A2	Động từ hàng ngày 8
+forgive	v	tha thứ	A2	Động từ hàng ngày 8
+thank	v	cảm ơn	A2	Động từ hàng ngày 8
+apologize	v	xin lỗi	A2	Động từ hàng ngày 8
+introduce	v	giới thiệu	A2	Động từ hàng ngày 8
+recommend	v	gợi ý	A2	Động từ hàng ngày 8
+report	v	báo cáo	A2	Động từ hàng ngày 8
+announce	v	công bố	A2	Động từ hàng ngày 8
+create	v	tạo	A2	Động từ hàng ngày 9
+invent	v	phát minh	A2	Động từ hàng ngày 9
+discover	v	khám phá	A2	Động từ hàng ngày 9
+explore	v	thám hiểm	A2	Động từ hàng ngày 9
+design	v	thiết kế	A2	Động từ hàng ngày 9
+plan	v	lên kế hoạch	A2	Động từ hàng ngày 9
+prepare	v	chuẩn bị	A2	Động từ hàng ngày 9
+organize	v	tổ chức	A2	Động từ hàng ngày 9
+manage	v	quản lý	A2	Động từ hàng ngày 9
+control	v	kiểm soát	A2	Động từ hàng ngày 9
+protect	v	bảo vệ	A2	Động từ hàng ngày 9
+destroy	v	phá hủy	A2	Động từ hàng ngày 9
+damage	v	làm hỏng	A2	Động từ hàng ngày 9
+improve	v	cải thiện	A2	Động từ hàng ngày 9
+develop	v	phát triển	A2	Động từ hàng ngày 9
+reduce	v	giảm	A2	Động từ hàng ngày 9
+increase	v	tăng	A2	Động từ hàng ngày 9
+produce	v	sản xuất	A2	Động từ hàng ngày 9
+provide	v	cung cấp	A2	Động từ hàng ngày 9
+require	v	đòi hỏi	A2	Động từ hàng ngày 9
+connect	v	kết nối	A2	Động từ hàng ngày 10
+divide	v	chia	A2	Động từ hàng ngày 10
+multiply	v	nhân	A2	Động từ hàng ngày 10
+add	v	cộng	A2	Động từ hàng ngày 10
+subtract	v	trừ	A2	Động từ hàng ngày 10
+calculate	v	tính	A2	Động từ hàng ngày 10
+solve	v	giải	A2	Động từ hàng ngày 10
+prove	v	chứng minh	A2	Động từ hàng ngày 10
+guess	v	đoán	A2	Động từ hàng ngày 10
+imagine	v	tưởng tượng	A2	Động từ hàng ngày 10
+notice	v	để ý	A2	Động từ hàng ngày 10
+focus	v	tập trung	A2	Động từ hàng ngày 10
+concentrate	v	chú tâm	A2	Động từ hàng ngày 10
+depend	v	phụ thuộc	A2	Động từ hàng ngày 10
+belong	v	thuộc về	A2	Động từ hàng ngày 10
+include	v	bao gồm	A2	Động từ hàng ngày 10
+exclude	v	loại trừ	A2	Động từ hàng ngày 10
+replace	v	thay thế	A2	Động từ hàng ngày 10
+remove	v	gỡ bỏ	A2	Động từ hàng ngày 10
+remain	v	còn lại	A2	Động từ hàng ngày 10
+big	adj	lớn	A1	Tính từ thường 1
+small	adj	nhỏ	A1	Tính từ thường 1
+long	adj	dài	A1	Tính từ thường 1
+short	adj	ngắn	A1	Tính từ thường 1
+tall	adj	cao	A1	Tính từ thường 1
+high	adj	cao (vật)	A1	Tính từ thường 1
+low	adj	thấp	A1	Tính từ thường 1
+fast	adj	nhanh	A1	Tính từ thường 1
+slow	adj	chậm	A1	Tính từ thường 1
+hot	adj	nóng	A1	Tính từ thường 1
+cold	adj	lạnh	A1	Tính từ thường 1
+warm	adj	ấm	A1	Tính từ thường 1
+cool	adj	mát	A1	Tính từ thường 1
+old	adj	cũ	A1	Tính từ thường 1
+young	adj	trẻ	A1	Tính từ thường 1
+good	adj	tốt	A1	Tính từ thường 1
+bad	adj	xấu	A1	Tính từ thường 1
+nice	adj	dễ chịu	A1	Tính từ thường 1
+beautiful	adj	đẹp	A1	Tính từ thường 1
+ugly	adj	xấu xí	A1	Tính từ thường 1
+easy	adj	dễ	A1	Tính từ thường 2
+hard	adj	khó	A1	Tính từ thường 2
+strong	adj	mạnh	A1	Tính từ thường 2
+rich	adj	giàu	A1	Tính từ thường 2
+poor	adj	nghèo	A1	Tính từ thường 2
+clean	adj	sạch	A1	Tính từ thường 2
+dirty	adj	bẩn	A1	Tính từ thường 2
+full	adj	đầy	A1	Tính từ thường 2
+empty	adj	trống	A1	Tính từ thường 2
+heavy	adj	nặng	A1	Tính từ thường 2
+loud	adj	ồn	A1	Tính từ thường 2
+busy	adj	bận	A1	Tính từ thường 2
+ready	adj	sẵn sàng	A1	Tính từ thường 2
+late	adj	trễ	A1	Tính từ thường 2
+early	adj	sớm	A1	Tính từ thường 2
+cheap	adj	rẻ	A1	Tính từ thường 2
+expensive	adj	đắt	A1	Tính từ thường 2
+special	adj	đặc biệt	A1	Tính từ thường 2
+normal	adj	bình thường	A1	Tính từ thường 2
+common	adj	phổ biến	A1	Tính từ thường 2
+important	adj	quan trọng	A2	Tính từ thường 3
+useful	adj	hữu ích	A2	Tính từ thường 3
+possible	adj	có thể	A2	Tính từ thường 3
+impossible	adj	không thể	A2	Tính từ thường 3
+true	adj	đúng thật	A2	Tính từ thường 3
+false	adj	sai	A2	Tính từ thường 3
+wrong	adj	sai lệch	A2	Tính từ thường 3
+safe	adj	an toàn	A2	Tính từ thường 3
+dangerous	adj	nguy hiểm	A2	Tính từ thường 3
+rare	adj	hiếm	A2	Tính từ thường 3
+simple	adj	đơn giản	A2	Tính từ thường 3
+complex	adj	phức tạp	A2	Tính từ thường 3
+modern	adj	hiện đại	A2	Tính từ thường 3
+ancient	adj	cổ	A2	Tính từ thường 3
+similar	adj	giống	A2	Tính từ thường 3
+different	adj	khác	A2	Tính từ thường 3
+equal	adj	bằng nhau	A2	Tính từ thường 3
+extra	adj	thêm	A2	Tính từ thường 3
+extra adj	adj	bổ sung	A2	Tính từ thường 3
+basic	adj	cơ bản	A2	Tính từ thường 3
+sick	adj	ốm	A2	Tính từ thường 4
+healthy	adj	khỏe	A2	Tính từ thường 4
+lucky	adj	may	A2	Tính từ thường 4
+unlucky	adj	rủi	A2	Tính từ thường 4
+friendly	adj	thân thiện	A2	Tính từ thường 4
+honest	adj	thành thật	A2	Tính từ thường 4
+serious	adj	nghiêm túc	A2	Tính từ thường 4
+funny	adj	hài hước	A2	Tính từ thường 4
+clever	adj	thông minh	A2	Tính từ thường 4
+stupid	adj	ngốc	A2	Tính từ thường 4
+careful	adj	cẩn thận	A2	Tính từ thường 4
+careless	adj	bất cẩn	A2	Tính từ thường 4
+patient adj	adj	kiên nhẫn	A2	Tính từ thường 4
+impatient	adj	nóng vội	A2	Tính từ thường 4
+generous	adj	hào phóng	A2	Tính từ thường 4
+selfish	adj	ích kỷ	A2	Tính từ thường 4
+lazy	adj	lười	A2	Tính từ thường 4
+active	adj	năng động	A2	Tính từ thường 4
+quiet adj	adj	yên ắng	A2	Tính từ thường 4
+noisy	adj	ồn ào	A2	Tính từ thường 4
+very	adv	rất	A1	Trạng từ
+really	adv	thật sự	A1	Trạng từ
+enough	adv	đủ	A1	Trạng từ
+almost	adv	gần như	A1	Trạng từ
+always	adv	luôn	A1	Trạng từ
+usually	adv	thường	A1	Trạng từ
+often	adv	thường xuyên	A1	Trạng từ
+sometimes	adv	thỉnh thoảng	A1	Trạng từ
+never	adv	không bao giờ	A1	Trạng từ
+already	adv	đã rồi	A1	Trạng từ
+still	adv	vẫn	A1	Trạng từ
+yet	adv	chưa	A1	Trạng từ
+just	adv	vừa	A1	Trạng từ
+soon	adv	sớm	A1	Trạng từ
+well	adv	tốt	A1	Trạng từ
+badly	adv	tệ	A1	Trạng từ
+quickly	adv	nhanh	A1	Trạng từ
+slowly	adv	chậm	A1	Trạng từ
+carefully	adv	cẩn thận	A1	Trạng từ
+clearly	adv	rõ ràng	A1	Trạng từ
+in	prep	trong	A1	Giới từ
+on	prep	trên	A1	Giới từ
+at	prep	tại	A1	Giới từ
+from	prep	từ	A1	Giới từ
+with	prep	với	A1	Giới từ
+without	prep	không có	A1	Giới từ
+about	prep	về	A1	Giới từ
+under	prep	dưới	A1	Giới từ
+over	prep	phía trên	A1	Giới từ
+between	prep	giữa hai	A1	Giới từ
+among	prep	giữa nhiều	A1	Giới từ
+into	prep	vào trong	A1	Giới từ
+onto	prep	lên trên	A1	Giới từ
+across	prep	băng qua	A1	Giới từ
+through	prep	xuyên	A1	Giới từ
+during	prep	trong lúc	A1	Giới từ
+after	prep	sau	A1	Giới từ
+before	prep	trước	A1	Giới từ
+against	prep	chống lại	A1	Giới từ
+beside	prep	bên cạnh	A1	Giới từ
+he	pron	anh ấy	A1	Đại từ
+she	pron	cô ấy	A1	Đại từ
+we	pron	chúng tôi	A1	Đại từ
+they	pron	họ	A1	Đại từ
+me	pron	tôi (tân ngữ)	A1	Đại từ
+him	pron	anh ấy (tân ngữ)	A1	Đại từ
+her	pron	cô ấy (tân ngữ)	A1	Đại từ
+us	pron	chúng tôi (tân ngữ)	A1	Đại từ
+them	pron	họ (tân ngữ)	A1	Đại từ
+these	pron	những cái này	A1	Đại từ
+those	pron	những cái kia	A1	Đại từ
+mine	pron	của tôi	A1	Đại từ
+yours	pron	của bạn	A1	Đại từ
+hers	pron	của cô ấy	A1	Đại từ
+ours	pron	của chúng tôi	A1	Đại từ
+theirs	pron	của họ	A1	Đại từ
+myself	pron	chính tôi	A1	Đại từ
+yourself	pron	chính bạn	A1	Đại từ
+himself	pron	chính anh ấy	A1	Đại từ
+herself	pron	chính cô ấy	A1	Đại từ
+itself	pron	chính nó	A1	Đại từ
+and	conj	và	A2	Nối câu
+but	conj	nhưng	A2	Nối câu
+so	conj	vì vậy	A2	Nối câu
+because	conj	bởi vì	A2	Nối câu
+if	conj	nếu	A2	Nối câu
+when	conj	khi	A2	Nối câu
+while	conj	trong khi	A2	Nối câu
+although	conj	mặc dù	A2	Nối câu
+however	conj	tuy nhiên	A2	Nối câu
+therefore	conj	do đó	A2	Nối câu
+unless	conj	trừ khi	A2	Nối câu
+until	conj	cho đến khi	A2	Nối câu
+since	conj	vì từ khi	A2	Nối câu
+whether	conj	liệu	A2	Nối câu
+though	conj	dù	A2	Nối câu
+whereas	conj	trong khi đó	A2	Nối câu
+moreover	conj	hơn nữa	A2	Nối câu
+otherwise	conj	nếu không	A2	Nối câu
+meanwhile	conj	đồng thời	A2	Nối câu
+once	conj	một khi	A2	Nối câu
+job	n	công việc	A1	Công việc
+worker	n	công nhân	A1	Công việc
+doctor	n	bác sĩ	A1	Công việc
+nurse	n	y tá	A1	Công việc
+farmer	n	nông dân	A1	Công việc
+singer	n	ca sĩ	A1	Công việc
+actor	n	diễn viên	A1	Công việc
+artist	n	họa sĩ	A1	Công việc
+writer	n	nhà văn	A1	Công việc
+engineer	n	kỹ sư	A1	Công việc
+scientist	n	nhà khoa học	A1	Công việc
+police	n	cảnh sát	A1	Công việc
+soldier	n	lính	A1	Công việc
+sailor	n	thủy thủ	A1	Công việc
+pilot	n	phi công	A1	Công việc
+chef	n	bếp trưởng	A1	Công việc
+waiter	n	bồi bàn	A1	Công việc
+baker	n	thợ làm bánh	A1	Công việc
+tailor	n	thợ may	A1	Công việc
+carpenter	n	thợ mộc	A1	Công việc
+money	n	tiền	A2	Tiền bạc
+cash	n	tiền mặt	A2	Tiền bạc
+coin	n	đồng xu	A2	Tiền bạc
+salary	n	lương	A2	Tiền bạc
+wage	n	tiền công	A2	Tiền bạc
+tax	n	thuế	A2	Tiền bạc
+account	n	tài khoản	A2	Tiền bạc
+credit	n	tín dụng	A2	Tiền bạc
+debt	n	nợ	A2	Tiền bạc
+loan	n	khoản vay	A2	Tiền bạc
+profit	n	lợi nhuận	A2	Tiền bạc
+loss	n	lỗ	A2	Tiền bạc
+budget	n	ngân sách	A2	Tiền bạc
+fee	n	phí	A2	Tiền bạc
+charge	n	khoản thu	A2	Tiền bạc
+rent n	n	tiền thuê	A2	Tiền bạc
+income	n	thu nhập	A2	Tiền bạc
+expense	n	chi phí	A2	Tiền bạc
+savings	n	tiền tiết kiệm	A2	Tiền bạc
+investment	n	đầu tư	A2	Tiền bạc
+bargain	n	món hời	A2	Tiền bạc
+customer	n	khách hàng	A1	Mua sắm
+seller	n	người bán	A1	Mua sắm
+discount	n	giảm giá	A1	Mua sắm
+receipt	n	hóa đơn	A1	Mua sắm
+size	n	kích cỡ	A1	Mua sắm
+quality	n	chất lượng	A1	Mua sắm
+brand	n	thương hiệu	A1	Mua sắm
+fashion	n	thời trang	A1	Mua sắm
+queue	n	hàng đợi	A1	Mua sắm
+cart	n	xe đẩy	A1	Mua sắm
+trolley	n	xe đẩy lớn	A1	Mua sắm
+mall	n	trung tâm thương mại	A1	Mua sắm
+supermarket	n	siêu thị	A1	Mua sắm
+aisle shop	n	lối đi cửa hàng	A1	Mua sắm
+counter	n	quầy	A1	Mua sắm
+scale n	n	cân	A1	Mua sắm
+label	n	nhãn	A1	Mua sắm
+package	n	gói	A1	Mua sắm
+wrapper	n	giấy gói	A1	Mua sắm
+bargain n	n	món hời	A1	Mua sắm
+health	n	sức khỏe	A1	Sức khỏe
+medicine	n	thuốc	A1	Sức khỏe
+pill	n	viên thuốc	A1	Sức khỏe
+pain	n	cơn đau	A1	Sức khỏe
+fever	n	sốt	A1	Sức khỏe
+cough	n	ho	A1	Sức khỏe
+headache	n	đau đầu	A1	Sức khỏe
+toothache	n	đau răng	A1	Sức khỏe
+accident	n	tai nạn	A1	Sức khỏe
+ambulance	n	xe cấp cứu	A1	Sức khỏe
+clinic	n	phòng khám	A1	Sức khỏe
+wound	n	vết thương	A1	Sức khỏe
+virus	n	vi-rút	A1	Sức khỏe
+infection	n	nhiễm trùng	A1	Sức khỏe
+treatment	n	điều trị	A1	Sức khỏe
+surgery	n	phẫu thuật	A1	Sức khỏe
+recovery	n	hồi phục	A1	Sức khỏe
+fitness	n	thể lực	A1	Sức khỏe
+diet	n	chế độ ăn	A1	Sức khỏe
+exercise	n	tập luyện	A1	Sức khỏe
+sport	n	thể thao	A1	Thể thao
+football	n	bóng đá	A1	Thể thao
+soccer	n	bóng đá (soccer)	A1	Thể thao
+tennis	n	quần vợt	A1	Thể thao
+basketball	n	bóng rổ	A1	Thể thao
+volleyball	n	bóng chuyền	A1	Thể thao
+swimming	n	bơi lội	A1	Thể thao
+cycling	n	đạp xe	A1	Thể thao
+golf	n	golf	A1	Thể thao
+team	n	đội	A1	Thể thao
+player	n	cầu thủ	A1	Thể thao
+coach	n	huấn luyện viên	A1	Thể thao
+game	n	trò chơi	A1	Thể thao
+match	n	trận đấu	A1	Thể thao
+score	n	tỷ số	A1	Thể thao
+win	n	thắng	A1	Thể thao
+loss	n	thua	A1	Thể thao
+medal	n	huy chương	A1	Thể thao
+stadium	n	sân vận động	A1	Thể thao
+gym	n	phòng gym	A1	Thể thao
+music	n	âm nhạc	A1	Nghệ thuật
+song	n	bài hát	A1	Nghệ thuật
+band	n	ban nhạc	A1	Nghệ thuật
+concert	n	buổi hòa nhạc	A1	Nghệ thuật
+piano	n	đàn piano	A1	Nghệ thuật
+guitar	n	đàn guitar	A1	Nghệ thuật
+drum	n	trống	A1	Nghệ thuật
+violin	n	vĩ cầm	A1	Nghệ thuật
+radio	n	đài radio	A1	Nghệ thuật
+headphone	n	tai nghe	A1	Nghệ thuật
+sound	n	âm thanh	A1	Nghệ thuật
+voice	n	giọng	A1	Nghệ thuật
+film	n	phim	A1	Nghệ thuật
+movie	n	phim điện ảnh	A1	Nghệ thuật
+photo	n	ảnh	A1	Nghệ thuật
+camera	n	máy ảnh	A1	Nghệ thuật
+painting	n	bức vẽ	A1	Nghệ thuật
+sculpture	n	tác phẩm điêu khắc	A1	Nghệ thuật
+poem	n	bài thơ	A1	Nghệ thuật
+novel	n	tiểu thuyết	A1	Nghệ thuật
+computer	n	máy tính	A2	Công nghệ
+phone	n	điện thoại	A2	Công nghệ
+internet	n	internet	A2	Công nghệ
+email	n	thư điện tử	A2	Công nghệ
+website	n	trang web	A2	Công nghệ
+password	n	mật khẩu	A2	Công nghệ
+screen	n	màn hình	A2	Công nghệ
+keyboard	n	bàn phím	A2	Công nghệ
+file	n	tệp	A2	Công nghệ
+folder	n	thư mục	A2	Công nghệ
+message	n	tin nhắn	A2	Công nghệ
+video	n	video	A2	Công nghệ
+battery	n	pin	A2	Công nghệ
+charger	n	bộ sạc	A2	Công nghệ
+network	n	mạng	A2	Công nghệ
+software	n	phần mềm	A2	Công nghệ
+app	n	ứng dụng	A2	Công nghệ
+device n	n	thiết bị	A2	Công nghệ
+screen n	n	màn hình máy	A2	Công nghệ
+data	n	dữ liệu	A2	Công nghệ
+code	n	mã	A2	Công nghệ
+travel	n	du lịch	A1	Du lịch
+tourist	n	khách du lịch	A1	Du lịch
+passport	n	hộ chiếu	A1	Du lịch
+visa	n	thị thực	A1	Du lịch
+suitcase	n	vali	A1	Du lịch
+luggage	n	hành lý	A1	Du lịch
+souvenir	n	quà lưu niệm	A1	Du lịch
+adventure	n	chuyến mạo hiểm	A1	Du lịch
+camp	n	cắm trại	A1	Du lịch
+tent	n	lều	A1	Du lịch
+hostel	n	nhà nghỉ	A1	Du lịch
+resort	n	khu nghỉ	A1	Du lịch
+cruise	n	du thuyền	A1	Du lịch
+border	n	biên giới	A1	Du lịch
+customs	n	hải quan	A1	Du lịch
+luggage n	n	hành lý xách	A1	Du lịch
+backpack	n	ba lô	A1	Du lịch
+flashlight	n	đèn pin	A1	Du lịch
+compass	n	la bàn	A1	Du lịch
+ocean	n	đại dương	A2	Thiên nhiên thêm
+tide	n	thủy triều	A2	Thiên nhiên thêm
+coral	n	san hô	A2	Thiên nhiên thêm
+jungle	n	rừng rậm	A2	Thiên nhiên thêm
+valley	n	thung lũng	A2	Thiên nhiên thêm
+waterfall	n	thác nước	A2	Thiên nhiên thêm
+cave	n	hang	A2	Thiên nhiên thêm
+volcano	n	núi lửa	A2	Thiên nhiên thêm
+earthquake	n	động đất	A2	Thiên nhiên thêm
+planet	n	hành tinh	A2	Thiên nhiên thêm
+star	n	ngôi sao	A2	Thiên nhiên thêm
+space	n	không gian	A2	Thiên nhiên thêm
+universe	n	vũ trụ	A2	Thiên nhiên thêm
+environment	n	môi trường	A2	Thiên nhiên thêm
+pollution	n	ô nhiễm	A2	Thiên nhiên thêm
+energy	n	năng lượng	A2	Thiên nhiên thêm
+climate n	n	khí hậu	A2	Thiên nhiên thêm
+wildlife	n	động vật hoang dã	A2	Thiên nhiên thêm
+habitat	n	môi trường sống	A2	Thiên nhiên thêm
+ecosystem	n	hệ sinh thái	A2	Thiên nhiên thêm
+metal	n	kim loại	A2	Vật liệu
+plastic	n	nhựa	A2	Vật liệu
+glass	n	thủy tinh	A2	Vật liệu
+leather	n	da thuộc	A2	Vật liệu
+rubber	n	cao su	A2	Vật liệu
+iron	n	sắt	A2	Vật liệu
+copper	n	đồng	A2	Vật liệu
+wool	n	len	A2	Vật liệu
+cotton	n	bông	A2	Vật liệu
+silk	n	lụa	A2	Vật liệu
+cement	n	xi măng	A2	Vật liệu
+brick	n	gạch	A2	Vật liệu
+concrete	n	bê tông	A2	Vật liệu
+clay	n	đất sét	A2	Vật liệu
+chalk	n	phấn	A2	Vật liệu
+wax	n	sáp	A2	Vật liệu
+powder	n	bột	A2	Vật liệu
+liquid	n	chất lỏng	A2	Vật liệu
+gas	n	khí	A2	Vật liệu
+solid	n	chất rắn	A2	Vật liệu
+shape	n	hình dạng	A1	Hình dạng
+circle	n	hình tròn	A1	Hình dạng
+square	n	hình vuông	A1	Hình dạng
+triangle	n	hình tam giác	A1	Hình dạng
+rectangle	n	hình chữ nhật	A1	Hình dạng
+line	n	đường kẻ	A1	Hình dạng
+corner	n	góc	A1	Hình dạng
+side	n	cạnh	A1	Hình dạng
+top	n	đỉnh	A1	Hình dạng
+bottom	n	đáy	A1	Hình dạng
+middle	n	giữa	A1	Hình dạng
+edge	n	mép	A1	Hình dạng
+surface	n	bề mặt	A1	Hình dạng
+height	n	chiều cao	A1	Hình dạng
+width	n	chiều rộng	A1	Hình dạng
+length	n	chiều dài	A1	Hình dạng
+depth	n	chiều sâu	A1	Hình dạng
+volume	n	thể tích	A1	Hình dạng
+area	n	diện tích	A1	Hình dạng
+distance	n	khoảng cách	A1	Hình dạng
+person	n	con người	A2	Xã hội
+community	n	cộng đồng	A2	Xã hội
+society	n	xã hội	A2	Xã hội
+culture	n	văn hóa	A2	Xã hội
+language	n	ngôn ngữ	A2	Xã hội
+nation	n	dân tộc	A2	Xã hội
+country	n	đất nước	A2	Xã hội
+government	n	chính phủ	A2	Xã hội
+law	n	luật	A2	Xã hội
+rule	n	quy tắc	A2	Xã hội
+duty	n	bổn phận	A2	Xã hội
+vote	n	phiếu bầu	A2	Xã hội
+election	n	cuộc bầu cử	A2	Xã hội
+leader	n	lãnh đạo	A2	Xã hội
+citizen	n	công dân	A2	Xã hội
+public	n	công cộng	A2	Xã hội
+private	n	riêng tư	A2	Xã hội
+peace n	n	hòa bình	A2	Xã hội
+war	n	chiến tranh	A2	Xã hội
+idea	n	ý tưởng	A2	Ý tưởng
+thought	n	suy nghĩ	A2	Ý tưởng
+opinion	n	ý kiến	A2	Ý tưởng
+reason	n	lý do	A2	Ý tưởng
+cause	n	nguyên nhân	A2	Ý tưởng
+result	n	kết quả	A2	Ý tưởng
+problem	n	vấn đề	A2	Ý tưởng
+solution	n	giải pháp	A2	Ý tưởng
+fact	n	sự thật nhỏ	A2	Ý tưởng
+truth	n	sự thật	A2	Ý tưởng
+knowledge	n	kiến thức	A2	Ý tưởng
+skill	n	kỹ năng	A2	Ý tưởng
+talent	n	tài năng	A2	Ý tưởng
+experience	n	kinh nghiệm	A2	Ý tưởng
+memory	n	trí nhớ	A2	Ý tưởng
+attention	n	sự chú ý	A2	Ý tưởng
+purpose	n	mục đích	A2	Ý tưởng
+method	n	phương pháp	A2	Ý tưởng
+system	n	hệ thống	A2	Ý tưởng
+theory	n	lý thuyết	A2	Ý tưởng
+thing	n	thứ	A1	Định lượng
+stuff	n	đồ đạc	A1	Định lượng
+piece	n	mảnh	A1	Định lượng
+bit	n	chút	A1	Định lượng
+part	n	phần	A1	Định lượng
+group	n	nhóm	A1	Định lượng
+set	n	bộ	A1	Định lượng
+bunch	n	bó	A1	Định lượng
+list	n	danh sách	A1	Định lượng
+number	n	con số	A1	Định lượng
+amount	n	lượng	A1	Định lượng
+total	n	tổng	A1	Định lượng
+half	n	một nửa	A1	Định lượng
+quarter	n	một phần tư	A1	Định lượng
+majority	n	đa số	A1	Định lượng
+minority	n	thiểu số	A1	Định lượng
+none	n	không có	A1	Định lượng
+both	n	cả hai	A1	Định lượng
+pair n	n	một đôi	A1	Định lượng
+dozen	n	một tá	A1	Định lượng
+place	n	nơi	A1	Hướng vị trí
+position	n	vị trí	A1	Hướng vị trí
+location	n	địa điểm	A1	Hướng vị trí
+direction	n	hướng	A1	Hướng vị trí
+north	n	bắc	A1	Hướng vị trí
+south	n	nam	A1	Hướng vị trí
+east	n	đông	A1	Hướng vị trí
+west	n	tây	A1	Hướng vị trí
+inside	n	bên trong	A1	Hướng vị trí
+outside	n	bên ngoài	A1	Hướng vị trí
+upstairs	n	tầng trên	A1	Hướng vị trí
+downstairs	n	tầng dưới	A1	Hướng vị trí
+center	n	trung tâm	A1	Hướng vị trí
+nearby	n	gần đó	A1	Hướng vị trí
+opposite	n	đối diện	A1	Hướng vị trí
+around	n	xung quanh	A1	Hướng vị trí
+above	n	phía trên	A1	Hướng vị trí
+below	n	phía dưới	A1	Hướng vị trí
+beyond	n	phía xa hơn	A1	Hướng vị trí
+sunny	adj	nắng	A1	Thời tiết tính từ
+rainy	adj	mưa	A1	Thời tiết tính từ
+windy	adj	nhiều gió	A1	Thời tiết tính từ
+cloudy	adj	nhiều mây	A1	Thời tiết tính từ
+snowy	adj	có tuyết	A1	Thời tiết tính từ
+stormy	adj	có bão	A1	Thời tiết tính từ
+foggy	adj	sương mù	A1	Thời tiết tính từ
+humid	adj	ẩm	A1	Thời tiết tính từ
+dry	adj	khô	A1	Thời tiết tính từ
+wet	adj	ướt	A1	Thời tiết tính từ
+icy	adj	đóng băng	A1	Thời tiết tính từ
+freezing	adj	lạnh cóng	A1	Thời tiết tính từ
+boiling	adj	nóng sôi	A1	Thời tiết tính từ
+mild	adj	ôn hòa	A1	Thời tiết tính từ
+clear	adj	trong	A1	Thời tiết tính từ
+dull	adj	ảm đạm	A1	Thời tiết tính từ
+bright	adj	sáng sủa	A1	Thời tiết tính từ
+dark	adj	tối	A1	Thời tiết tính từ
+fresh	adj	tươi	A1	Thời tiết tính từ
+boil	v	luộc	A2	Nấu ăn
+fry	v	chiên	A2	Nấu ăn
+bake	v	nướng lò	A2	Nấu ăn
+roast	v	quay	A2	Nấu ăn
+grill	v	nướng vỉ	A2	Nấu ăn
+steam	v	hấp	A2	Nấu ăn
+mix	v	trộn	A2	Nấu ăn
+stir	v	khuấy	A2	Nấu ăn
+slice	v	thái	A2	Nấu ăn
+chop	v	băm	A2	Nấu ăn
+peel	v	gọt	A2	Nấu ăn
+taste	v	nếm	A2	Nấu ăn
+smell	v	ngửi	A2	Nấu ăn
+serve	v	dọn ra	A2	Nấu ăn
+heat	v	làm nóng	A2	Nấu ăn
+freeze	v	đông đá	A2	Nấu ăn
+melt	v	làm tan	A2	Nấu ăn
+burn	v	đốt cháy	A2	Nấu ăn
+toast	v	nướng bánh mì	A2	Nấu ăn
+blend	v	xay	A2	Nấu ăn
+apartment	n	căn hộ	A2	Nhà thêm
+flat	n	căn hộ (Anh)	A2	Nhà thêm
+building	n	tòa nhà	A2	Nhà thêm
+stairs	n	cầu thang	A2	Nhà thêm
+elevator	n	thang máy	A2	Nhà thêm
+balcony	n	ban công	A2	Nhà thêm
+attic	n	gác mái	A2	Nhà thêm
+basement	n	tầng hầm	A2	Nhà thêm
+fence	n	hàng rào	A2	Nhà thêm
+gate	n	cổng	A2	Nhà thêm
+yard	n	sân	A2	Nhà thêm
+porch	n	hiên	A2	Nhà thêm
+chimney	n	ống khói	A2	Nhà thêm
+pipe	n	ống nước	A2	Nhà thêm
+tap	n	vòi	A2	Nhà thêm
+sink	n	bồn rửa	A2	Nhà thêm
+toilet	n	bồn cầu	A2	Nhà thêm
+shower	n	vòi sen	A2	Nhà thêm
+fridge	n	tủ lạnh	A2	Nhà thêm
+oven	n	lò nướng	A2	Nhà thêm
+university	n	đại học	A2	Trường thêm
+college	n	cao đẳng	A2	Trường thêm
+campus	n	khuôn viên	A2	Trường thêm
+degree	n	bằng cấp	A2	Trường thêm
+subject	n	môn học	A2	Trường thêm
+math	n	toán	A2	Trường thêm
+science	n	khoa học	A2	Trường thêm
+geography	n	địa lý	A2	Trường thêm
+literature	n	văn học	A2	Trường thêm
+term	n	học kỳ	A2	Trường thêm
+semester	n	học kỳ (Mỹ)	A2	Trường thêm
+graduate	n	tốt nghiệp	A2	Trường thêm
+project	n	dự án	A2	Trường thêm
+research	n	nghiên cứu	A2	Trường thêm
+essay	n	bài luận	A2	Trường thêm
+report n	n	báo cáo	A2	Trường thêm
+lecture	n	bài giảng	A2	Trường thêm
+seminar	n	hội thảo	A2	Trường thêm
+tuition	n	học phí	A2	Trường thêm
+fear	n	nỗi sợ	A2	Cảm xúc danh từ
+joy	n	niềm vui	A2	Cảm xúc danh từ
+anger	n	cơn giận	A2	Cảm xúc danh từ
+surprise	n	sự ngạc nhiên	A2	Cảm xúc danh từ
+worry	n	nỗi lo	A2	Cảm xúc danh từ
+stress	n	căng thẳng	A2	Cảm xúc danh từ
+pleasure	n	niềm thích	A2	Cảm xúc danh từ
+dream	n	giấc mơ	A2	Cảm xúc danh từ
+desire	n	khao khát	A2	Cảm xúc danh từ
+confidence	n	sự tự tin	A2	Cảm xúc danh từ
+courage	n	lòng dũng cảm	A2	Cảm xúc danh từ
+shame	n	xấu hổ	A2	Cảm xúc danh từ
+guilt	n	tội lỗi	A2	Cảm xúc danh từ
+regret	n	hối tiếc	A2	Cảm xúc danh từ
+relief	n	nhẹ nhõm	A2	Cảm xúc danh từ
+pride	n	lòng tự hào	A2	Cảm xúc danh từ
+envy	n	ghen tị	A2	Cảm xúc danh từ
+pity	n	lòng thương	A2	Cảm xúc danh từ
+trust	n	lòng tin	A2	Cảm xúc danh từ

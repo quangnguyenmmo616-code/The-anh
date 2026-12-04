@@ -1,4 +1,6 @@
-import type { Lesson } from "../lib/types";
+import type { Flashcard, Lesson } from "../lib/types";
+import { confuseNote } from "./confuse";
+import extraJson from "./extra-lessons.json";
 
 function c(
   lessonId: string,
@@ -21,7 +23,7 @@ function c(
   };
 }
 
-export const lessons: Lesson[] = [
+const coreLessons: Lesson[] = [
   {
     id: "chao-hoi",
     number: 1,
@@ -177,6 +179,24 @@ export const lessons: Lesson[] = [
       c("di-lai", "here", "Here", "/hɪə/", "Ở đây", "I live here.", "Tôi sống ở đây."),
     ],
   },
+];
+
+function decorateCard(card: Flashcard): Flashcard {
+  const note = confuseNote(card.front);
+  return note ? { ...card, confuse: note } : card;
+}
+
+function decorateLesson(lesson: Lesson, number: number): Lesson {
+  return {
+    ...lesson,
+    number,
+    cards: lesson.cards.map(decorateCard),
+  };
+}
+
+export const lessons: Lesson[] = [
+  ...coreLessons.map((lesson, index) => decorateLesson(lesson, index + 1)),
+  ...(extraJson as Lesson[]).map((lesson, index) => decorateLesson(lesson, coreLessons.length + index + 1)),
 ];
 
 export const seedLessons = lessons;

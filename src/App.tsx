@@ -13,7 +13,7 @@ import { localSimilarity, recognizeOnce, recorderMime, rmsOfBlob, speakUs } from
 import { buildQueue, formatMinutes, lessonGate, lessonStats, overallStats } from "./lib/stats";
 import { addStudyTime, loadProgress, saveProgress } from "./lib/storage";
 import { pullRemoteProgress, pushRemoteProgress } from "./lib/sync";
-import type { LocalAccount, Rating, UserProgress } from "./lib/types";
+import type { ConfuseNote, LocalAccount, Rating, UserProgress } from "./lib/types";
 
 function useHash() {
   const [hash, setHash] = useState(() => window.location.hash.replace(/^#/, "") || "/");
@@ -27,6 +27,23 @@ function useHash() {
 
 function go(path: string) {
   window.location.hash = path;
+}
+
+function ConfuseBox({ note }: { note: ConfuseNote }) {
+  return (
+    <aside className="confuse">
+      <strong>Dễ nhầm với “{note.with}”</strong>
+      <p>{note.noteVi}</p>
+      <p>
+        {note.thisEn}
+        <em>{note.thisVi}</em>
+      </p>
+      <p>
+        {note.otherEn}
+        <em>{note.otherVi}</em>
+      </p>
+    </aside>
+  );
 }
 
 export function App() {
@@ -243,6 +260,20 @@ function HomePage({
 }) {
   const lessons = catalog(progress);
   const [importMsg, setImportMsg] = useState("");
+  const [query, setQuery] = useState("");
+  const visibleLessons = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return lessons;
+    return lessons.filter(
+      (lesson) =>
+        lesson.titleVi.toLowerCase().includes(needle) ||
+        lesson.titleEn.toLowerCase().includes(needle) ||
+        lesson.topic.toLowerCase().includes(needle) ||
+        lesson.cards.some(
+          (card) => card.front.toLowerCase().includes(needle) || card.back.toLowerCase().includes(needle),
+        ),
+    );
+  }, [lessons, query]);
 
   async function onImport(file: File) {
     setImportMsg(`Đang đọc “${file.name}”…`);
@@ -332,10 +363,20 @@ function HomePage({
 
       <div className="section-title">
         <h3>Bài học</h3>
-        <span>{overall.remaining} thẻ còn lại · {progress.reviewBatch.length}/20 tới kiểm tra</span>
+        <span>
+          {overall.total} từ · {overall.remaining} còn lại · {progress.reviewBatch.length}/20 tới kiểm tra
+        </span>
       </div>
+      <input
+        className="type-input"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Tìm bài hoặc từ…"
+        aria-label="Tìm bài hoặc từ"
+      />
+      {visibleLessons.length === 0 ? <p className="empty">Không thấy bài nào khớp.</p> : null}
       <div className="lesson-list">
-        {lessons.map((lesson) => {
+        {visibleLessons.map((lesson) => {
           const stats = lessonStats(progress, lesson);
           const gate = lessonGate(progress, lesson);
           const passed = progress.passedCheckpoints >= lesson.number;
@@ -360,7 +401,10 @@ function HomePage({
                   <span className="badge">{passed ? "Đã đạt kiểm tra" : gate.ok ? "Đang mở" : "Khóa"}</span>
                 </div>
                 <h4>
-                  {lesson.titleVi} <span style={{ color: "var(--muted)", fontWeight: 500 }}>/ {lesson.titleEn}</span>
+                  {lesson.titleVi}
+                  {lesson.titleEn && lesson.titleEn !== lesson.titleVi ? (
+                    <span style={{ color: "var(--muted)", fontWeight: 500 }}> / {lesson.titleEn}</span>
+                  ) : null}
                 </h4>
                 <p className="meta">
                   {stats.known} thuộc · {stats.learning} đang học · {stats.due} đến hạn
@@ -627,6 +671,7 @@ function StudyPage({
               {card.example}
               <em>{card.exampleVi}</em>
             </p>
+            {card.confuse ? <ConfuseBox note={card.confuse} /> : null}
           </div>
         </div>
       </button>
@@ -873,6 +918,7 @@ function WritePage({
           {card.back}
         </h2>
         <p className="meta">{card.exampleVi}</p>
+        {card.confuse ? <ConfuseBox note={card.confuse} /> : null}
         <div className="metrics">
           <div className="metric">
             <b>{stats ? `${stats.correct}/${stats.tries}` : "—"}</b>
