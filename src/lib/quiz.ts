@@ -1,5 +1,6 @@
 import { CHECKPOINT_EVERY, PASS_SCORE, passScoreFor } from "./cefr";
 import type { Flashcard, QuizItem } from "./types";
+import { cardWord } from "./vocab";
 
 export { CHECKPOINT_EVERY, PASS_SCORE, passScoreFor };
 
@@ -25,17 +26,18 @@ export function generateQuiz(cards: Flashcard[]): QuizItem[] {
   const pool = unique.slice(0, CHECKPOINT_EVERY);
   return pool.map((card, index) => {
     const kind = index % 2 === 0 ? "mcq" : "type";
+    const word = cardWord(card) || card.front;
     const item: QuizItem = {
       id: `${card.id}-${kind}-${index}`,
       kind,
       cardId: card.id,
       prompt: card.back,
-      answer: card.front,
+      answer: word,
     };
     if (kind === "mcq") {
-      const others = pool.filter((other) => other.id !== card.id).map((other) => other.front);
+      const others = pool.filter((other) => other.id !== card.id).map((other) => cardWord(other) || other.front);
       const distractors = shuffle(others, card.id).slice(0, 3);
-      item.options = shuffle([card.front, ...distractors], `${card.id}-opts`);
+      item.options = shuffle([word, ...distractors], `${card.id}-opts`);
     }
     return item;
   });

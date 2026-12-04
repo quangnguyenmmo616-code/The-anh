@@ -12,6 +12,7 @@ import {
 import { CEFR_LEVELS, CHECKPOINT_EVERY, parseCefr, type CefrLevel } from "../lib/cefr";
 import { persistCardImage } from "../lib/pictures";
 import type { Flashcard, Lesson, UserProgress } from "../lib/types";
+import { cardWord } from "../lib/vocab";
 import {
   addBlankToWarehouse,
   blankWarehouseCard,
@@ -102,7 +103,7 @@ export function AdminPage({ progress }: { progress: UserProgress }) {
     const cards = lesson.cards.map((card, i) => {
       if (i !== index) return card;
       const next = { ...card, ...patch };
-      next.image = persistCardImage(next.image, next.front || card.front, next.id);
+      next.image = persistCardImage(next.image, cardWord(next) || next.front || card.front, next.id);
       return next;
     });
     persistLesson({ ...lesson, cards });
@@ -270,7 +271,7 @@ export function AdminPage({ progress }: { progress: UserProgress }) {
       <section className="panel">
         <span className="badge">Quản trị</span>
         <h2>Kho từ · bài học</h2>
-        <p className="meta">Sửa từ hoặc xóa bài. Bộ 3000 từ sẵn có + kho tải lên; bài chia 10 từ theo A1→C1.</p>
+        <p className="meta">Sửa từ hoặc xóa bài. Bộ 2999 từ CEFR sẵn có + kho tải lên (gắn sau, không chiếm A1 · 1).</p>
         <button className="primary" type="button" onClick={addLesson}>
           Thêm bài mới
         </button>
@@ -297,7 +298,7 @@ export function AdminPage({ progress }: { progress: UserProgress }) {
               <h4>{lesson.titleVi}</h4>
               <p className="meta">
                 {lesson.cards
-                  .map((card) => card.front)
+                  .map((card) => cardWord(card))
                   .filter(Boolean)
                   .slice(0, 6)
                   .join(", ") || "Chưa có từ"}

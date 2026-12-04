@@ -12,6 +12,24 @@ const POS_CANON: Record<string, string> = {
   verb: "v",
   verbs: "v",
   dongtu: "v",
+  vt: "v",
+  vi: "v",
+  modal: "v",
+  modalv: "v",
+  modalverb: "v",
+  modalverbs: "v",
+  aux: "v",
+  auxv: "v",
+  auxiliary: "v",
+  auxiliaryv: "v",
+  auxiliaryverb: "v",
+  phrasal: "v",
+  phrasalv: "v",
+  phrasalverb: "v",
+  phrv: "v",
+  linking: "v",
+  linkingv: "v",
+  linkingverb: "v",
   adj: "adj",
   adjective: "adj",
   adjectives: "adj",
@@ -57,14 +75,16 @@ export const POS_LABEL_VI: Record<string, string> = {
   phrase: "cụm từ",
 };
 
-const SHORT_CODE = "n|v|adj|adv|prep|pron|conj|det|art|int|interj|phr";
-const POS_TOKEN = `${SHORT_CODE}|phrase|noun|verb|adverb|adjective`;
+const SHORT_CODE = "n|v|adj|adv|prep|pron|conj|det|art|int|interj|phr|vt|vi";
+const POS_TOKEN = `${SHORT_CODE}|phrase|noun|verb|adverb|adjective|modal|aux|auxiliary|phrasal|linking`;
+const DICT_POS_PHRASE = String.raw`modal\s+verbs?|modal\s+v|phr(?:asal)?\.?\s+verbs?|phr\.?\s+v|aux(?:iliary)?\.?\s+verbs?|aux(?:iliary)?\.?\s+v|linking\s+verbs?|linking\s+v`;
+const POS_UNIT = `(?:${POS_TOKEN}|${DICT_POS_PHRASE})`;
 const POS_CLUSTER_RE = new RegExp(
-  String.raw`[\(\[]\s*(?:${POS_TOKEN})(?:\s*[,/&+|]\s*(?:${POS_TOKEN}))*\s*[\)\]]`,
+  String.raw`[\(\[]\s*${POS_UNIT}(?:\s*[,/&+|.]+\s*${POS_UNIT})*\s*[\)\]]|(?:${DICT_POS_PHRASE})`,
   "gi",
 );
 const POS_ONLY_RE = new RegExp(
-  String.raw`^(?:\s*(?:[\(\[]\s*(?:${POS_TOKEN})(?:\s*[,/&+|.]+\s*(?:${POS_TOKEN}))*\s*[\)\]]|(?:${SHORT_CODE}))\s*[,/&+|.]*)+$`,
+  String.raw`^(?:\s*(?:[\(\[]\s*${POS_UNIT}(?:\s*[,/&+|.\s]+\s*${POS_UNIT})*\s*[\)\]]|(?:${SHORT_CODE})|(?:${DICT_POS_PHRASE}))\s*[,/&+|.]*)+$`,
   "i",
 );
 
@@ -81,7 +101,7 @@ function posKey(value: string) {
     .replace(/\s+/g, "");
 }
 
-const SHORT_POS = new Set(["n", "v", "adj", "adv", "prep", "pron", "conj", "det", "art", "int", "interj", "phr"]);
+const SHORT_POS = new Set(["n", "v", "adj", "adv", "prep", "pron", "conj", "det", "art", "int", "interj", "phr", "vt", "vi"]);
 
 export function extractPosTokens(value: string): string[] {
   const found: string[] = [];
@@ -96,7 +116,8 @@ export function extractPosTokens(value: string): string[] {
   };
   for (const match of text.matchAll(POS_CLUSTER_RE)) {
     const inner = match[0].replace(/^[(\[]|[)\]]$/g, "");
-    for (const part of inner.split(/[,/&+|]+/)) add(part);
+    add(inner);
+    for (const part of inner.split(/[,/&+|.\s]+/)) add(part);
   }
   if (!found.length && POS_ONLY_RE.test(text)) {
     for (const part of text.split(/[,/&+|.\s()[\]]+/)) add(part);
@@ -134,6 +155,15 @@ export function looksVietnamese(value: string) {
   return /[àáạảãăằắặẳẵâầấậẩẫèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(value);
 }
 
+export function looksLemma(value: string) {
+  const cleaned = stripPosClusters(value);
+  if (!cleaned || isPosTag(cleaned) || !looksEnglish(cleaned)) return false;
+  if (cleaned.length > 48) return false;
+  if (cleaned.split(/\s+/).length > 6) return false;
+  if (/^https?:/i.test(cleaned) || /^photo:/i.test(cleaned) || /^ill:/i.test(cleaned)) return false;
+  return true;
+}
+
 function first(record: LooseVocab, keys: string[]) {
   for (const key of keys) {
     const value = raw(record[key]);
@@ -150,7 +180,12 @@ function guessPos(word: string) {
 }
 
 export function formatPos(pos: string) {
-  const tokens = extractPosTokens(pos).length ? extractPosTokens(pos) : pos.split(",").map((part) => POS_CANON[posKey(part)] || "").filter(Boolean);
+  const tokens = extractPosTokens(pos).length
+    ? extractPosTokens(pos)
+    : pos
+        .split(",")
+        .map((part) => POS_CANON[posKey(part)] || "")
+        .filter(Boolean);
   const unique = [...new Set(tokens)];
   return unique
     .map((canon) => {
@@ -164,12 +199,11 @@ function recoverEnglish(record: LooseVocab, currentVi: string) {
   const candidates = [
     first(record, ["word", "english", "term", "vocabulary", "tuvung"]),
     first(record, ["front", "en"]),
-    first(record, ["example", "exampleEn", "example_en"]),
     currentVi,
   ];
   for (const value of candidates) {
     const cleaned = stripPosClusters(value);
-    if (cleaned && !isPosTag(cleaned) && looksEnglish(cleaned)) return cleaned;
+    if (cleaned && looksLemma(cleaned)) return cleaned;
   }
   return "";
 }
@@ -177,12 +211,12 @@ function recoverEnglish(record: LooseVocab, currentVi: string) {
 export function hydrateVocab(record: LooseVocab) {
   const explicitWord = first(record, ["word", "english", "term", "vocabulary", "tuvung"]);
   const explicitFront = first(record, ["front", "en"]);
-  const explicitPos = canonPos(first(record, ["pos", "partOfSpeech", "part_of_speech", "wordclass", "loaitu"]));
+  const explicitPos = canonPos(
+    first(record, ["pos", "partOfSpeech", "part_of_speech", "wordclass", "loaitu", "type", "grammar"]),
+  );
   let vi = first(record, ["vi", "vietnamese", "meaning", "gloss", "dich", "back"]);
   const clustered = [...new Set([...extractPosTokens(explicitWord), ...extractPosTokens(explicitFront)])];
-  const wordCandidates = [explicitWord, explicitFront]
-    .map(stripPosClusters)
-    .filter((value) => value && !isPosTag(value) && looksEnglish(value));
+  const wordCandidates = [explicitWord, explicitFront].map(stripPosClusters).filter((value) => looksLemma(value));
   let word = wordCandidates[0] || "";
   let pos = explicitPos || clustered.join(",");
 
@@ -196,12 +230,13 @@ export function hydrateVocab(record: LooseVocab) {
     }
   }
 
-  if (word && vi && looksVietnamese(word) && looksEnglish(vi) && !looksVietnamese(vi)) {
+  if (word && vi && looksVietnamese(word) && looksEnglish(vi) && !looksVietnamese(vi) && looksLemma(vi)) {
     const swap = word;
     word = stripPosClusters(vi);
     vi = swap;
   }
 
+  if (isPosTag(word) || !looksLemma(word)) word = "";
   if (!pos) pos = guessPos(word);
 
   const phonetic = first(record, ["phonetic", "ipa", "pronunciation", "phienam"]);
@@ -220,7 +255,7 @@ export function hydrateVocab(record: LooseVocab) {
 
 export function cardWord(card: { front?: string; word?: string }) {
   const value = stripPosClusters(card.front || card.word || "");
-  return isPosTag(value) ? "" : value;
+  return looksLemma(value) ? value : "";
 }
 
 export function cardPos(card: { pos?: string; front?: string; word?: string }) {
@@ -238,4 +273,12 @@ export function cardVi(card: { back?: string; vi?: string }) {
 export function isUsableVocab(card: { front?: string; word?: string }) {
   const word = cardWord(card);
   return Boolean(word) && looksEnglish(word);
+}
+
+export function isSeedCard(card: { id?: string }) {
+  return /^seed-/.test(String(card.id || ""));
+}
+
+export function cardSourceNote(card: { id?: string }) {
+  return isSeedCard(card) ? "Kho sẵn · 2999 từ CEFR (Mỹ)" : "Kho thêm · tệp bạn tải lên";
 }

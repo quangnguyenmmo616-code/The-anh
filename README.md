@@ -2,9 +2,16 @@
 
 Học từ vựng tiếng Anh Mỹ với giao diện tiếng Việt. Dùng được khi không mạng.
 
-Kho sẵn khoảng 3000 từ phổ biến (chính tả Mỹ), chia theo CEFR A1→C1, **10 từ mỗi bài**. Mỗi từ có ví dụ dùng, ảnh thật (Wikimedia/Wikipedia, cache PWA), và ghi chú cặp dễ nhầm khi cần.
+Kho sẵn **2999 từ** tiếng Anh Mỹ, chia theo CEFR A1→C1, **10 từ mỗi bài**. Nguồn:
 
-Nhập Excel/PDF (CSV/JSON) là **kho thêm**: lọc trùng tiếng Anh (không phân biệt hoa thường) rồi gộp vào bài theo trình độ. Không thay bộ từ sẵn có.
+- `src/data/seed-cards.json` — dựng bởi `scripts/build-seed.py` từ bộ bài gốc (lời chào) + extra-lessons, bỏ trùng, chính tả Mỹ (bỏ `storey` trùng `story`).
+- Loại từ: `scripts/enrich-seed.py` đọc `scripts/make_vocab.py` + `make_vocab_more.py`.
+- Phiên âm Mỹ: CMUdict (`cmudict.dict`).
+- Ảnh: Wikipedia REST thumbnail rồi Wikimedia Commons lúc học (`src/lib/pictures.ts`), cache PWA — không nhúng file ảnh trong git.
+
+Mặt trước luôn hiện **từ tiếng Anh** (`cardWord()`), không hiện cột loại từ (`n`, `v`, `modal v`…). Nhãn đỏ trên thẻ: **MẶT TRƯỚC - TIẾNG ANH** / **MẶT SAU - TIẾNG VIỆT**.
+
+Nhập Excel/PDF (CSV/JSON) là **kho thêm**: lọc trùng lemma tiếng Anh rồi **gắn sau** các bài CEFR. Không chiếm bài A1 · 1. Cột POS không map vào mặt trước.
 
 Mỗi bài 10 thẻ: kiểm tra chọn từ / viết từ; đạt **8/10** (hoặc 80% nếu bài lẻ) mới mở bài sau.
 
