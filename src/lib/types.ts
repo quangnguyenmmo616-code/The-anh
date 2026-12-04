@@ -10,6 +10,7 @@ export type Flashcard = {
   back: string;
   example: string;
   exampleVi: string;
+  image: string;
 };
 
 export type Lesson = {
@@ -86,6 +87,7 @@ export type UserProgress = {
   studyDay: string;
   importedLessons: Lesson[];
   speakScores: Record<string, { score: number; at: number }>;
+  writeScores: Record<string, { correct: number; tries: number; at: number }>;
   updatedAt: number;
 };
 

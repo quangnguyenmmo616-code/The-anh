@@ -1,7 +1,18 @@
-import type { UserProgress } from "./types";
+import { persistCardImage } from "./pictures";
+import type { Lesson, UserProgress } from "./types";
 
 function keyFor(accountId: string) {
   return `the-anh:progress:${accountId}`;
+}
+
+function withCardImages(lesson: Lesson): Lesson {
+  return {
+    ...lesson,
+    cards: (lesson.cards ?? []).map((card) => ({
+      ...card,
+      image: persistCardImage(card.image, card.front, card.id),
+    })),
+  };
 }
 
 export function emptyProgress(): UserProgress {
@@ -18,6 +29,7 @@ export function emptyProgress(): UserProgress {
     studyDay: dayKey(),
     importedLessons: [],
     speakScores: {},
+    writeScores: {},
     updatedAt: Date.now(),
   };
 }
@@ -56,8 +68,9 @@ function normalizeProgress(parsed: UserProgress): UserProgress {
     reviewBatch: Array.isArray(parsed.reviewBatch) ? parsed.reviewBatch : [],
     pendingQuiz: parsed.pendingQuiz ?? null,
     passedCheckpoints: parsed.passedCheckpoints ?? 0,
-    importedLessons: Array.isArray(parsed.importedLessons) ? parsed.importedLessons : [],
+    importedLessons: Array.isArray(parsed.importedLessons) ? parsed.importedLessons.map(withCardImages) : [],
     speakScores: parsed.speakScores ?? {},
+    writeScores: parsed.writeScores ?? {},
     studyMsToday: rolled,
     studyDay: today,
   };

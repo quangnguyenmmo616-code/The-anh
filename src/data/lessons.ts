@@ -9,7 +9,16 @@ function c(
   example: string,
   exampleVi: string,
 ) {
-  return { id: `${lessonId}-${slug}`, lessonId, front, phonetic, back, example, exampleVi };
+  return {
+    id: `${lessonId}-${slug}`,
+    lessonId,
+    front,
+    phonetic,
+    back,
+    example,
+    exampleVi,
+    image: `ill:${slug}`,
+  };
 }
 
 export const lessons: Lesson[] = [

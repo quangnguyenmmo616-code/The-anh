@@ -2,10 +2,10 @@ import { writeFileSync } from "node:fs";
 import * as XLSX from "xlsx";
 
 const rows = [
-  ["front", "back", "phonetic", "example", "exampleVi"],
-  ["Welcome", "Chào mừng", "/ˈwelkəm/", "Welcome to class.", "Chào mừng đến lớp học."],
-  ["Open", "Mở", "/ˈəʊpən/", "Open the file.", "Hãy mở tệp."],
-  ["Save", "Lưu", "/seɪv/", "Save your work.", "Hãy lưu bài."],
+  ["front", "back", "phonetic", "example", "exampleVi", "image"],
+  ["Welcome", "Chào mừng", "/ˈwelkəm/", "Welcome to class.", "Chào mừng đến lớp học.", "ill:welcome"],
+  ["Open", "Mở", "/ˈəʊpən/", "Open the file.", "Hãy mở tệp.", "ill:open"],
+  ["Save", "Lưu", "/seɪv/", "Save your work.", "Hãy lưu bài.", "ill:save"],
 ];
 const sheet = XLSX.utils.aoa_to_sheet(rows);
 const book = XLSX.utils.book_new();
@@ -16,7 +16,7 @@ const extra = XLSX.utils.aoa_to_sheet([
   ["Upload", "Tải lên"],
 ]);
 XLSX.utils.book_append_sheet(book, extra, "Tep");
-writeFileSync("/agent/public/mau-the.xlsx", XLSX.write(book, { type: "buffer", bookType: "xlsx" }));
+writeFileSync(new URL("../public/mau-the.xlsx", import.meta.url), XLSX.write(book, { type: "buffer", bookType: "xlsx" }));
 
 const pdf = `%PDF-1.4
 1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
@@ -40,5 +40,5 @@ startxref
 480
 %%EOF
 `;
-writeFileSync("/agent/public/mau-the.pdf", pdf);
+writeFileSync(new URL("../public/mau-the.pdf", import.meta.url), pdf);
 console.log("wrote public/mau-the.xlsx and public/mau-the.pdf");

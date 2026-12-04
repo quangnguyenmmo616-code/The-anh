@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { CardArt } from "./components/CardArt";
 import { InstallGuide } from "./components/InstallGuide";
 import { ProgressRing } from "./components/ProgressRing";
 import { clearSession, createAccount, currentAccountId, loadAccounts, loginAccount } from "./lib/accounts";
@@ -85,6 +86,7 @@ export function App() {
   const route = hash.split("/").filter(Boolean);
   const page = route[0] ?? "home";
   const lessonId = route[1];
+  const selectedCardId = route[2];
 
   return (
     <div className="app">
@@ -115,6 +117,8 @@ export function App() {
         <StudyPage progress={progress} setProgress={setProgress} lessonId={lessonId} />
       ) : page === "kiem-tra" ? (
         <QuizPage progress={progress} setProgress={setProgress} />
+      ) : page === "viet" ? (
+        <WritePage progress={progress} setProgress={setProgress} lessonId={lessonId} cardId={selectedCardId} />
       ) : page === "phat-am" ? (
         <SpeakPage progress={progress} setProgress={setProgress} lessonId={lessonId} />
       ) : page === "lich-su" ? (
@@ -123,7 +127,7 @@ export function App() {
         <HomePage progress={progress} setProgress={setProgress} overall={overall} reminders={reminders} />
       )}
 
-      <nav className="nav nav-4" aria-label="Điều hướng chính">
+      <nav className="nav nav-5" aria-label="Điều hướng chính">
         <a className={!route[0] ? "active" : ""} href="#/">
           Tiến độ
         </a>
@@ -133,11 +137,14 @@ export function App() {
         >
           Học
         </a>
+        <a className={page === "viet" ? "active" : ""} href={`#/viet/${studyLesson.id}`}>
+          Viết
+        </a>
         <a className={page === "phat-am" ? "active" : ""} href={`#/phat-am/${studyLesson.id}`}>
           Nói
         </a>
         <a className={page === "lich-su" ? "active" : ""} href="#/lich-su">
-          Lịch sử
+          Sử
         </a>
       </nav>
     </div>
@@ -298,7 +305,8 @@ function HomePage({
       ) : (
         <div className="word-list">
           {overall.knownCards.map((card) => (
-            <span key={card.id}>
+            <span key={card.id} className="word-chip">
+              <CardArt card={card} size="sm" alt="" />
               {card.front} · {card.back}
             </span>
           ))}
@@ -313,7 +321,10 @@ function HomePage({
           </div>
           <div className="word-list">
             {overall.learningCards.map((card) => (
-              <span key={card.id}>{card.front}</span>
+              <span key={card.id} className="word-chip">
+                <CardArt card={card} size="sm" alt="" />
+                {card.front}
+              </span>
             ))}
           </div>
         </>
@@ -430,15 +441,28 @@ function LessonPage({ progress, lessonId }: { progress: UserProgress; lessonId: 
             <button className="primary" onClick={() => go(`/hoc/${lesson.id}`)}>
               {stats.due > 0 ? `Ôn ${stats.due} thẻ đến hạn` : "Bắt đầu học"}
             </button>
+            <button className="ghost" onClick={() => go(`/viet/${lesson.id}`)}>
+              Luyện viết từng từ
+            </button>
             <button className="ghost" onClick={() => go(`/phat-am/${lesson.id}`)}>
               Luyện phát âm Mỹ
             </button>
           </>
         )}
         <div className="word-list">
-          {lesson.cards.map((card) => (
-            <span key={card.id}>{card.front}</span>
-          ))}
+          {lesson.cards.map((card) =>
+            gate.ok ? (
+              <button key={card.id} className="word-chip word-btn" onClick={() => go(`/viet/${lesson.id}/${card.id}`)}>
+                <CardArt card={card} size="sm" alt="" />
+                {card.front}
+              </button>
+            ) : (
+              <span key={card.id} className="word-chip">
+                <CardArt card={card} size="sm" alt="" />
+                {card.front}
+              </span>
+            ),
+          )}
         </div>
       </section>
     </>
@@ -590,11 +614,13 @@ function StudyPage({
       >
         <div className="flip-inner">
           <div className="face">
+            <CardArt card={card} size="lg" alt="" />
             <div className="hint">Tiếng Anh</div>
             <h2 className="en">{card.front}</h2>
             <p className="phonetic">{card.phonetic}</p>
           </div>
           <div className="face back">
+            <CardArt card={card} size="md" alt="" />
             <div className="hint">Nghĩa tiếng Việt</div>
             <p className="vi">{card.back}</p>
             <p className="example">
@@ -656,6 +682,7 @@ function QuizPage({
   const active = quiz;
   const item = active.items[index];
   const lesson = getLesson(progress, active.lessonId);
+  const promptCard = lesson?.cards.find((entry) => entry.id === item.cardId);
 
   function grade(ok: boolean) {
     const nextScore = score + (ok ? 1 : 0);
@@ -731,6 +758,7 @@ function QuizPage({
         <span style={{ width: `${(index / quiz.items.length) * 100}%` }} />
       </div>
       <section className="panel">
+        {promptCard ? <CardArt card={promptCard} size="md" alt={item.prompt} /> : null}
         <p className="hint">Nghĩa tiếng Việt</p>
         <p className="vi">{item.prompt}</p>
         {item.kind === "mcq" && item.options ? (
@@ -769,6 +797,142 @@ function QuizPage({
           </form>
         )}
       </section>
+    </>
+  );
+}
+
+function WritePage({
+  progress,
+  setProgress,
+  lessonId,
+  cardId,
+}: {
+  progress: UserProgress;
+  setProgress: (next: UserProgress | ((prev: UserProgress) => UserProgress)) => void;
+  lessonId?: string;
+  cardId?: string;
+}) {
+  const lessons = catalog(progress).filter((lesson) => lessonGate(progress, lesson).ok);
+  const lesson = getLesson(progress, lessonId || lessons[0]?.id || "") ?? lessons[0];
+  const [activeId, setActiveId] = useState(cardId || lesson?.cards[0]?.id || "");
+  const card = lesson?.cards.find((item) => item.id === activeId) ?? lesson?.cards[0];
+  const [typed, setTyped] = useState("");
+  const [result, setResult] = useState<"idle" | "ok" | "no">("idle");
+
+  useEffect(() => {
+    if (cardId) setActiveId(cardId);
+  }, [cardId]);
+
+  useEffect(() => {
+    setTyped("");
+    setResult("idle");
+  }, [card?.id]);
+
+  if (!lesson || !card) {
+    return <p className="empty">Hãy mở khóa một bài để luyện viết.</p>;
+  }
+
+  const stats = progress.writeScores[card.id];
+
+  function check() {
+    const ok = answersMatch(typed, card.front);
+    setResult(ok ? "ok" : "no");
+    setProgress((prev) => ({
+      ...prev,
+      writeScores: {
+        ...(prev.writeScores ?? {}),
+        [card.id]: {
+          correct: (prev.writeScores?.[card.id]?.correct ?? 0) + (ok ? 1 : 0),
+          tries: (prev.writeScores?.[card.id]?.tries ?? 0) + 1,
+          at: Date.now(),
+        },
+      },
+      lastStudiedAt: Date.now(),
+      updatedAt: Date.now(),
+    }));
+  }
+
+  function nextWord() {
+    const index = lesson.cards.findIndex((item) => item.id === card.id);
+    const next = lesson.cards[(index + 1) % lesson.cards.length];
+    setActiveId(next.id);
+  }
+
+  return (
+    <>
+      <a className="back-link" href={`#/bai/${lesson.id}`}>
+        ← {lesson.titleVi}
+      </a>
+      <section className="panel">
+        <span className="badge">Viết từ · chính tả</span>
+        <CardArt card={card} size="lg" alt={card.back} />
+        <p className="hint" style={{ marginTop: 12 }}>
+          Nghĩa tiếng Việt
+        </p>
+        <h2 className="vi" style={{ marginBottom: 8 }}>
+          {card.back}
+        </h2>
+        <p className="meta">{card.exampleVi}</p>
+        <div className="metrics">
+          <div className="metric">
+            <b>{stats ? `${stats.correct}/${stats.tries}` : "—"}</b>
+            <span>Đúng / lần</span>
+          </div>
+          <div className="metric">
+            <b>{result === "ok" ? "Đúng" : result === "no" ? "Sai" : "Viết"}</b>
+            <span>Lần này</span>
+          </div>
+        </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            check();
+          }}
+        >
+          <label>
+            Gõ từ tiếng Anh
+            <input
+              className="type-input"
+              value={typed}
+              onChange={(event) => {
+                setTyped(event.target.value);
+                if (result !== "idle") setResult("idle");
+              }}
+              placeholder="Viết chính tả từ này"
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+            />
+          </label>
+          {result !== "idle" && (
+            <p className={`write-feedback ${result}`}>
+              {result === "ok" ? "Đúng rồi." : "Chưa đúng."} Từ: <strong>{card.front}</strong>
+              {card.phonetic ? ` ${card.phonetic}` : ""}
+            </p>
+          )}
+          <button className="primary" type="submit" disabled={!typed.trim()}>
+            Kiểm tra
+          </button>
+        </form>
+        {result !== "idle" && (
+          <button className="ghost" onClick={nextWord}>
+            Từ tiếp theo
+          </button>
+        )}
+        <p className="meta">Nhìn hình và nghĩa, rồi viết từ — không chỉ lúc kiểm tra 20 thẻ.</p>
+      </section>
+      <div className="word-list" style={{ marginTop: 16 }}>
+        {lesson.cards.map((item) => {
+          const score = progress.writeScores[item.id];
+          return (
+            <button key={item.id} className={`word-btn ${item.id === card.id ? "on" : ""}`} onClick={() => setActiveId(item.id)}>
+              <CardArt card={item} size="sm" alt="" />
+              {item.front}
+              {score ? ` · ${score.correct}/${score.tries}` : ""}
+            </button>
+          );
+        })}
+      </div>
     </>
   );
 }
@@ -867,6 +1031,7 @@ function SpeakPage({
       </a>
       <section className="panel">
         <span className="badge">Phát âm Mỹ · trên máy</span>
+        <CardArt card={card} size="md" alt={card.front} />
         <h2 className="en" style={{ fontSize: 36 }}>
           {card.front}
         </h2>
@@ -898,6 +1063,7 @@ function SpeakPage({
       <div className="word-list" style={{ marginTop: 16 }}>
         {lesson.cards.map((item) => (
           <button key={item.id} className={`word-btn ${item.id === card.id ? "on" : ""}`} onClick={() => setCardId(item.id)}>
+            <CardArt card={item} size="sm" alt="" />
             {item.front}
             {progress.speakScores[item.id] ? ` · ${progress.speakScores[item.id].score}` : ""}
           </button>
@@ -908,7 +1074,8 @@ function SpeakPage({
 }
 
 function HistoryPage({ progress }: { progress: UserProgress }) {
-  if (progress.sessions.length === 0 && progress.quizzes.length === 0) {
+  const writeEntries = Object.entries(progress.writeScores);
+  if (progress.sessions.length === 0 && progress.quizzes.length === 0 && writeEntries.length === 0) {
     return (
       <section className="panel empty">
         <h3>Chưa có lịch sử</h3>
@@ -924,6 +1091,31 @@ function HistoryPage({ progress }: { progress: UserProgress }) {
           Hôm nay {formatMinutes(progress.studyMsToday)} · Tổng {formatMinutes(progress.studyMsTotal)}
         </span>
       </div>
+      {writeEntries.length > 0 && (
+        <>
+          <div className="section-title">
+            <h3>Luyện viết</h3>
+            <span>{writeEntries.filter(([, row]) => row.correct > 0).length} từ đã viết đúng</span>
+          </div>
+          {writeEntries
+            .slice()
+            .sort((a, b) => b[1].at - a[1].at)
+            .slice(0, 12)
+            .map(([id, row]) => {
+              const card = catalog(progress)
+                .flatMap((item) => item.cards)
+                .find((item) => item.id === id);
+              return (
+                <article className="history-item" key={id}>
+                  <h4>
+                    Viết {card?.front ?? "từ"} · {row.correct}/{row.tries}
+                  </h4>
+                  <p>{new Date(row.at).toLocaleString("vi-VN")}</p>
+                </article>
+              );
+            })}
+        </>
+      )}
       {progress.quizzes.map((quiz) => {
         const lesson = getLesson(progress, quiz.lessonId);
         return (

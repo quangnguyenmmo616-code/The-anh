@@ -290,14 +290,22 @@ button {
   grid-template-columns: 1fr 1fr 1fr;
 }
 
-.nav-4 {
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+.nav-4,
+.nav-5 {
   background: rgba(255, 252, 247, 0.94);
   backdrop-filter: blur(14px);
   border: 1px solid var(--line);
   border-radius: 24px;
   padding: 6px;
   z-index: 10;
+}
+
+.nav-4 {
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+}
+
+.nav-5 {
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .nav a {
@@ -402,14 +410,66 @@ button {
   margin-top: 18px;
 }
 
-.word-list span {
+.word-list span,
+.word-chip {
   background: var(--paper);
   border-radius: 999px;
-  padding: 10px 14px;
+  padding: 8px 12px;
   font-size: 14px;
   min-height: 40px;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+}
+
+.card-art {
+  display: block;
+  object-fit: cover;
+  background: var(--paper);
+  flex: 0 0 auto;
+}
+
+.card-art.sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
+.card-art.md {
+  width: 120px;
+  height: 120px;
+  border-radius: 20px;
+  margin: 0 auto 12px;
+}
+
+.card-art.lg {
+  width: min(180px, 56vw);
+  height: min(180px, 56vw);
+  border-radius: 24px;
+  margin: 0 auto 10px;
+}
+
+.write-feedback {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 15px;
+}
+
+.write-feedback.ok {
+  background: var(--leaf);
+  color: var(--good);
+}
+
+.write-feedback.no {
+  background: #f8e7dc;
+  color: var(--again);
+}
+
+.word-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .study-head {
@@ -423,12 +483,12 @@ button {
 
 .flip-card {
   perspective: 1200px;
-  min-height: 340px;
+  min-height: 400px;
 }
 
 .flip-inner {
   position: relative;
-  min-height: 340px;
+  min-height: 400px;
   transform-style: preserve-3d;
   transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
 }

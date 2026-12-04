@@ -1,3 +1,4 @@
+import { persistCardImage } from "./pictures";
 import type { Flashcard, Lesson } from "./types";
 
 type LooseCard = {
@@ -12,6 +13,9 @@ type LooseCard = {
   example?: string;
   exampleVi?: string;
   example_vi?: string;
+  image?: string;
+  img?: string;
+  illustration?: string;
 };
 
 type LooseLesson = {
@@ -31,6 +35,7 @@ const LESSON_HEADERS = ["lesson", "bai", "bài", "unit", "chapter", "deck", "chu
 const PHONETIC_HEADERS = ["phonetic", "ipa", "phien am", "phiên âm"];
 const EXAMPLE_HEADERS = ["example", "vi du", "ví dụ"];
 const EXAMPLE_VI_HEADERS = ["examplevi", "example_vi", "viduviet", "ví dụ việt"];
+const IMAGE_HEADERS = ["image", "img", "illustration", "hinh", "hình", "anh", "ảnh", "picture", "photo"];
 
 function slug(value: string) {
   return value
@@ -57,14 +62,16 @@ function toCard(lessonId: string, card: LooseCard, index: number): Flashcard | n
   const front = (card.front || card.english || card.word || "").trim();
   const back = (card.back || card.vietnamese || card.meaning || "").trim();
   if (!front || !back) return null;
+  const id = card.id || `${lessonId}-${index}-${slug(front)}`;
   return {
-    id: card.id || `${lessonId}-${index}-${slug(front)}`,
+    id,
     lessonId,
     front,
     phonetic: card.phonetic || "",
     back,
     example: card.example || front,
     exampleVi: card.exampleVi || card.example_vi || back,
+    image: persistCardImage(card.image || card.img || card.illustration, front, id),
   };
 }
 
@@ -115,6 +122,7 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
   const phoneticCol = hasHeader ? findCol(headerKeys, PHONETIC_HEADERS) : -1;
   const exampleCol = hasHeader ? findCol(headerKeys, EXAMPLE_HEADERS) : -1;
   const exampleViCol = hasHeader ? findCol(headerKeys, EXAMPLE_VI_HEADERS) : -1;
+  const imageCol = hasHeader ? findCol(headerKeys, IMAGE_HEADERS) : -1;
 
   const groups = new Map<string, LooseCard[]>();
   for (const row of body) {
@@ -124,6 +132,7 @@ export function parseTableRows(rows: string[][], sheetTitle: string): Lesson[] {
       phonetic: phoneticCol >= 0 ? row[phoneticCol] : "",
       example: exampleCol >= 0 ? row[exampleCol] : "",
       exampleVi: exampleViCol >= 0 ? row[exampleViCol] : "",
+      image: imageCol >= 0 ? row[imageCol] : "",
     };
     if (!card.front || !card.back) continue;
     const lessonName = (lessonCol >= 0 && row[lessonCol] ? row[lessonCol] : sheetTitle) || "Bài nhập";

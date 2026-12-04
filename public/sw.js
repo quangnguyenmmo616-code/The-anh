@@ -1,4 +1,4 @@
-const CACHE = "the-anh-v3";
+const CACHE = "the-anh-v4";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
