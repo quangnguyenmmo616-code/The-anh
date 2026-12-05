@@ -1,4 +1,4 @@
-const CACHE = "the-anh-v11";
+const CACHE = "the-anh-v12";
 const PHOTOS = "the-anh-photos-v2";
 
 function isPhotoHost(url) {

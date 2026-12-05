@@ -308,6 +308,7 @@ button {
   width: min(720px, calc(100% - 16px));
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
+  z-index: 40;
 }
 
 .nav-4,
@@ -326,6 +327,10 @@ button {
 
 .nav-5 {
   grid-template-columns: repeat(5, 1fr);
+}
+
+.nav-6 {
+  grid-template-columns: repeat(6, 1fr);
 }
 
 .nav a {
@@ -1003,5 +1008,131 @@ button {
   .nav a {
     font-size: 11px;
     letter-spacing: -0.02em;
+  }
+}
+
+.side-feature {
+  margin-top: 18px;
+}
+
+.passage-panel h2 {
+  margin: 8px 0 6px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 30px;
+}
+
+.passage-input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  min-height: 160px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+  background: #fff;
+  resize: vertical;
+}
+
+.passage-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.passage-actions .ghost {
+  margin-top: 0;
+}
+
+.passage-actions .ghost.on {
+  background: var(--leaf);
+  border-color: var(--forest);
+}
+
+.passage-voices {
+  grid-template-columns: 1fr 1fr;
+  margin-top: 12px;
+}
+
+.speed-label {
+  display: block;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.speed-label input[type="range"] {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  min-height: 32px;
+}
+
+.passage-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 18px;
+}
+
+.passage-word {
+  display: grid;
+  gap: 2px;
+  min-width: 92px;
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: left;
+  min-height: var(--tap);
+}
+
+.passage-word b {
+  font-size: 15px;
+}
+
+.passage-word span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.passage-word em {
+  color: var(--forest-2);
+  font-style: normal;
+  font-size: 12px;
+}
+
+.passage-word em.missing {
+  color: var(--muted);
+}
+
+.passage-word.has-note {
+  border-color: rgba(194, 65, 12, 0.45);
+  background: #fff8f3;
+}
+
+.passage-note {
+  margin-bottom: 10px;
+}
+
+.passage-note.sound {
+  background: #eef6f2;
+}
+
+.passage-note.grammar {
+  background: #eef2ff;
+}
+
+@media (max-width: 420px) {
+  .nav-6 a {
+    font-size: 10px;
+    padding: 10px 2px;
+  }
+  .passage-panel h2 {
+    font-size: 26px;
   }
 }

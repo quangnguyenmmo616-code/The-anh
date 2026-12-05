@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AdminPage } from "./components/AdminPage";
 import { CardArt } from "./components/CardArt";
 import { InstallGuide } from "./components/InstallGuide";
+import { PassagePage } from "./components/PassagePage";
 import { ProgressRing } from "./components/ProgressRing";
 import { clearSession, createAccount, currentAccountId, loadAccounts, loginAccount } from "./lib/accounts";
 import { lockAdmin, onDeckChange } from "./lib/admin";
@@ -202,11 +203,13 @@ export function App() {
         <HistoryPage progress={progress} />
       ) : page === "quan-tri" ? (
         <AdminPage progress={progress} />
+      ) : page === "doc" ? (
+        <PassagePage />
       ) : (
         <HomePage progress={progress} setProgress={setProgress} overall={overall} reminders={reminders} />
       )}
 
-      <nav className="nav nav-5" aria-label="Điều hướng chính">
+      <nav className="nav nav-6" aria-label="Điều hướng chính">
         <a className={!route[0] ? "active" : ""} href="#/">
           Tiến độ
         </a>
@@ -221,6 +224,9 @@ export function App() {
         </a>
         <a className={page === "phat-am" ? "active" : ""} href={speakHref}>
           Nói
+        </a>
+        <a className={page === "doc" ? "active" : ""} href="#/doc">
+          Đọc
         </a>
         <a className={page === "lich-su" ? "active" : ""} href="#/lich-su">
           Sử
@@ -516,6 +522,17 @@ function HomePage({
         />
       </label>
       {importMsg && <p className="meta" style={{ textAlign: "center" }}>{importMsg}</p>}
+      <section className="panel side-feature">
+        <span className="badge">Mục phụ</span>
+        <h3 style={{ margin: "8px 0 6px" }}>Đọc đoạn văn</h3>
+        <p className="meta" style={{ margin: 0 }}>
+          Không thay thẻ 10 từ CEFR. Gõ đoạn, chụp ảnh (OCR trên máy), hoặc nói vào micro. Nghe giọng Mỹ/Anh, IPA từng từ,
+          ghi chú dễ nhầm, dịch tiếng Việt.
+        </p>
+        <button className="primary" type="button" onClick={() => go("/doc")}>
+          Mở đọc đoạn
+        </button>
+      </section>
       <p className="meta" style={{ textAlign: "center", marginTop: 8 }}>
         <a href="#/quan-tri">Quản trị bài học</a>
         <span> · cần PIN quản trị, không phải PIN học</span>
