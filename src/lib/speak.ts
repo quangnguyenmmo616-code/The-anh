@@ -1,3 +1,5 @@
+export type Accent = "en-US" | "en-GB";
+
 export function pickUsVoice(voices: SpeechSynthesisVoice[]) {
   const us = voices.filter((voice) => /en-US/i.test(voice.lang) || /United States/i.test(voice.name));
   const preferred =
@@ -5,6 +7,21 @@ export function pickUsVoice(voices: SpeechSynthesisVoice[]) {
     us.find((voice) => /female|samantha|jenny|aria|siri/i.test(voice.name)) ||
     us[0];
   return preferred || voices.find((voice) => /^en(-|$)/i.test(voice.lang)) || null;
+}
+
+export function pickGbVoice(voices: SpeechSynthesisVoice[]) {
+  const gb = voices.filter(
+    (voice) => /en-GB|en-UK|en_GB/i.test(voice.lang) || /United Kingdom|British|UK English|Daniel|Kate|Serena/i.test(voice.name),
+  );
+  const preferred =
+    gb.find((voice) => /natural|neural|enhanced|google/i.test(voice.name)) ||
+    gb.find((voice) => /female|kate|serena|siri/i.test(voice.name)) ||
+    gb[0];
+  return preferred || pickUsVoice(voices);
+}
+
+export function pickVoice(voices: SpeechSynthesisVoice[], lang: Accent) {
+  return lang === "en-GB" ? pickGbVoice(voices) : pickUsVoice(voices);
 }
 
 export function loadVoices(): Promise<SpeechSynthesisVoice[]> {
@@ -55,37 +72,57 @@ export function unlockSpeech() {
   }
 }
 
-/**
- * Speak US English immediately in the user-gesture stack.
- * Do not await voices first — that drops the iOS tap unlock.
- */
-export function speakUs(text: string): Promise<number> {
-  const synth = window.speechSynthesis;
-  if (!synth) return Promise.reject(new Error("Máy này không đọc được tiếng Anh mẫu."));
-  const word = text.trim();
-  if (!word) return Promise.reject(new Error("Không có từ để đọc."));
+let speakGeneration = 0;
 
+export function stopSpeech() {
+  speakGeneration += 1;
   try {
-    synth.cancel();
+    window.speechSynthesis?.cancel();
   } catch {
     /* ignore */
   }
-  try {
-    synth.resume();
-  } catch {
-    /* ignore */
-  }
+}
 
-  const uttered = new SpeechSynthesisUtterance(word);
-  uttered.lang = "en-US";
-  uttered.rate = 0.9;
+function splitForSpeech(text: string) {
+  const cleaned = text.replace(/\s+/g, " ").trim();
+  if (!cleaned) return [];
+  if (cleaned.length <= 240) return [cleaned];
+  const sentences = cleaned.split(/(?<=[.!?])\s+/);
+  const chunks: string[] = [];
+  let buf = "";
+  for (const sentence of sentences) {
+    if (!sentence) continue;
+    if ((buf ? `${buf} ${sentence}` : sentence).length > 240) {
+      if (buf) chunks.push(buf);
+      if (sentence.length <= 240) buf = sentence;
+      else {
+        const words = sentence.split(" ");
+        buf = "";
+        for (const word of words) {
+          const next = buf ? `${buf} ${word}` : word;
+          if (next.length > 240 && buf) {
+            chunks.push(buf);
+            buf = word;
+          } else buf = next;
+        }
+      }
+    } else buf = buf ? `${buf} ${sentence}` : sentence;
+  }
+  if (buf) chunks.push(buf);
+  return chunks;
+}
+
+function speakChunk(synth: SpeechSynthesis, text: string, lang: Accent, rate: number, generation: number): Promise<number> {
+  const uttered = new SpeechSynthesisUtterance(text);
+  uttered.lang = lang;
+  uttered.rate = Math.max(0.5, Math.min(1.6, rate));
   uttered.pitch = 1;
   uttered.volume = 1;
-  const voice = pickUsVoice(synth.getVoices());
+  const voice = pickVoice(synth.getVoices(), lang);
   if (voice) uttered.voice = voice;
 
   const started = Date.now();
-  const estimated = Math.max(800, Math.min(4000, word.split(/\s+/).length * 520));
+  const estimated = Math.max(800, Math.min(12000, text.split(/\s+/).length * Math.round(520 / uttered.rate)));
 
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -93,14 +130,18 @@ export function speakUs(text: string): Promise<number> {
       if (settled) return;
       settled = true;
       if (ok) resolve(Math.max(400, Date.now() - started));
-      else reject(new Error(message || "Không phát được mẫu giọng Mỹ."));
+      else reject(new Error(message || "Không phát được đoạn văn."));
     };
 
     uttered.onend = () => finish(true);
     uttered.onerror = (event) => {
       const err = (event as SpeechSynthesisErrorEvent).error;
       if (err === "interrupted" || err === "canceled") {
-        finish(Date.now() - started > 180);
+        finish(generation !== speakGeneration ? false : Date.now() - started > 180, generation !== speakGeneration ? "stopped" : undefined);
+        return;
+      }
+      if (err === "synthesis-failed" || err === "synthesis-unavailable" || err === "not-allowed" || err === "audio-busy") {
+        finish(false, "Máy này chưa đọc được tiếng Anh. Thử Safari trên iPhone hoặc Chrome trên Android.");
         return;
       }
       finish(false);
@@ -113,7 +154,6 @@ export function speakUs(text: string): Promise<number> {
       return;
     }
 
-    // Chrome Android / iOS often leave the synth paused until resume after speak().
     requestAnimationFrame(() => {
       try {
         synth.resume();
@@ -131,6 +171,52 @@ export function speakUs(text: string): Promise<number> {
 
     window.setTimeout(() => finish(true), estimated + 900);
   });
+}
+
+/**
+ * Speak English immediately in the user-gesture stack.
+ * Do not await voices first — that drops the iOS tap unlock.
+ */
+export async function speakEnglish(text: string, options?: { lang?: Accent; rate?: number }): Promise<number> {
+  const synth = window.speechSynthesis;
+  if (!synth) return Promise.reject(new Error("Máy này không đọc được tiếng Anh."));
+  const chunks = splitForSpeech(text);
+  if (!chunks.length) return Promise.reject(new Error("Không có đoạn để đọc."));
+
+  const lang = options?.lang ?? "en-US";
+  const rate = options?.rate ?? 0.9;
+  const generation = ++speakGeneration;
+
+  try {
+    synth.cancel();
+  } catch {
+    /* ignore */
+  }
+  try {
+    synth.resume();
+  } catch {
+    /* ignore */
+  }
+
+  const started = Date.now();
+  for (const chunk of chunks) {
+    if (generation !== speakGeneration) return Date.now() - started;
+    try {
+      await speakChunk(synth, chunk, lang, rate, generation);
+    } catch {
+      if (generation !== speakGeneration) return Date.now() - started;
+      throw new Error("Máy này chưa đọc được tiếng Anh. Thử Safari trên iPhone hoặc Chrome trên Android.");
+    }
+  }
+  return Math.max(400, Date.now() - started);
+}
+
+/**
+ * Speak US English immediately in the user-gesture stack.
+ * Do not await voices first — that drops the iOS tap unlock.
+ */
+export function speakUs(text: string): Promise<number> {
+  return speakEnglish(text, { lang: "en-US", rate: 0.9 });
 }
 
 export function recorderMime() {
@@ -188,15 +274,27 @@ export function localSimilarity(rms: number, durationMs: number, expectedMs: num
   return { score: Math.max(5, Math.min(99, score)), note };
 }
 
+function speechRecognitionCtor() {
+  const win = window as Window & {
+    webkitSpeechRecognition?: new () => SpeechRecognition;
+    SpeechRecognition?: new () => SpeechRecognition;
+  };
+  return win.SpeechRecognition || win.webkitSpeechRecognition || null;
+}
+
+export function canRecognizeSpeech() {
+  return Boolean(speechRecognitionCtor());
+}
+
 export function recognizeOnce(lang = "en-US"): Promise<string | null> {
-  const Ctor = (window as Window & { webkitSpeechRecognition?: new () => SpeechRecognition }).webkitSpeechRecognition
-    || (window as Window & { SpeechRecognition?: new () => SpeechRecognition }).SpeechRecognition;
+  const Ctor = speechRecognitionCtor();
   if (!Ctor) return Promise.resolve(null);
   return new Promise((resolve) => {
     const rec = new Ctor();
     rec.lang = lang;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
+    rec.continuous = false;
     const timer = setTimeout(() => {
       rec.stop();
       resolve(null);
@@ -219,9 +317,72 @@ export function recognizeOnce(lang = "en-US"): Promise<string | null> {
   });
 }
 
+export function startDictation(options: {
+  lang?: string;
+  onUpdate: (text: string, interim: string) => void;
+  onError: (message: string) => void;
+}): { stop: () => void } {
+  const Ctor = speechRecognitionCtor();
+  if (!Ctor) {
+    options.onError("Trình duyệt này chưa hỗ trợ nói-thành-chữ. Dùng Chrome hoặc Safari, và cho phép micro.");
+    return { stop() {} };
+  }
+
+  const rec = new Ctor();
+  rec.lang = options.lang ?? "en-US";
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.continuous = true;
+
+  let stopped = false;
+  let finalText = "";
+
+  rec.onresult = (event: SpeechRecognitionEvent) => {
+    let interim = "";
+    let nextFinal = finalText;
+    for (let i = event.resultIndex; i < event.results.length; i += 1) {
+      const piece = event.results[i]?.[0]?.transcript?.trim() ?? "";
+      if (!piece) continue;
+      if (event.results[i].isFinal) nextFinal = `${nextFinal} ${piece}`.trim();
+      else interim = `${interim} ${piece}`.trim();
+    }
+    finalText = nextFinal;
+    options.onUpdate(finalText, interim);
+  };
+  rec.onerror = () => {
+    if (!stopped) options.onError("Không nghe được. Kiểm tra micro và mạng (Chrome gửi giọng nói lên máy chủ).");
+  };
+  rec.onend = () => {
+    if (stopped) return;
+    try {
+      rec.start();
+    } catch {
+      options.onError("Phiên nói-thành-chữ đã dừng.");
+    }
+  };
+
+  try {
+    rec.start();
+  } catch {
+    options.onError("Không bật được micro. Hãy cho phép quyền ghi âm rồi thử lại.");
+  }
+
+  return {
+    stop() {
+      stopped = true;
+      try {
+        rec.stop();
+      } catch {
+        /* ignore */
+      }
+    },
+  };
+}
+
 type SpeechRecognition = {
   lang: string;
   interimResults: boolean;
+  continuous: boolean;
   maxAlternatives: number;
   onresult: ((event: SpeechRecognitionEvent) => void) | null;
   onerror: (() => void) | null;
@@ -231,5 +392,6 @@ type SpeechRecognition = {
 };
 
 type SpeechRecognitionEvent = {
-  results: Array<Array<{ transcript: string }>>;
+  resultIndex: number;
+  results: Array<Array<{ transcript: string }> & { isFinal?: boolean }>;
 };

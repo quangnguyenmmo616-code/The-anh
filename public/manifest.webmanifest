@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Thẻ Anh",
   "short_name": "Thẻ Anh",
-  "description": "Học khoảng 3000 từ tiếng Anh Mỹ trên điện thoại, 10 thẻ/bài, ảnh thật, phát âm Mỹ, dùng khi không mạng.",
+  "description": "Học khoảng 3000 từ tiếng Anh Mỹ trên điện thoại, 10 thẻ/bài, đọc đoạn văn, phát âm Mỹ/Anh, dùng khi không mạng.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
