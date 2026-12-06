@@ -24,6 +24,11 @@ assert.ok(phrase.words[0]?.ipa);
 
 const sample = analyzePassage(SAMPLE_PASSAGE);
 assert.ok(sample.words.length >= 20);
+assert.ok(sample.lines.length >= 3);
+assert.match(sample.lines[0]?.english ?? "", /Good morning/i);
+assert.match(sample.lines[0]?.ipa ?? "", /^\/.+\/$/);
+assert.equal(sample.lines[0]?.ipa.includes("→"), false);
+assert.ok(sample.lines.every((line) => /^\/.+\//.test(line.ipa)));
 assert.ok(sample.notes.some((note) => /their|they're|there/i.test(note.title) || /their/i.test(note.body)));
 assert.ok(sample.notes.some((note) => /lose|loose/i.test(note.title) || /lose/i.test(note.body)));
 assert.ok(sample.notes.some((note) => note.kind === "sound"));
@@ -44,6 +49,7 @@ const unknown = analyzePassage("xyzzyq");
 assert.equal(unknown.words[0]?.ipaSource, "none");
 assert.equal(unknown.words[0]?.ipa, "");
 assert.equal(unknown.words[0]?.vi, "");
+assert.equal(unknown.lines[0]?.ipa, "/xyzzyq/");
 
 const firstLesson = seedCards.slice(0, CHECKPOINT_EVERY);
 assert.equal(firstLesson.length, 10);
@@ -54,6 +60,7 @@ console.log(
     ok: true,
     seed: seedCards.length,
     sampleWords: sample.words.length,
+    sampleLines: sample.lines.map((line) => ({ n: line.n, english: line.english, ipa: line.ipa })),
     sampleNotes: sample.notes.map((note) => note.title),
     hello: hello.words[0],
   }),

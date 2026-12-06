@@ -526,7 +526,7 @@ function HomePage({
         <span className="badge">Mục phụ</span>
         <h3 style={{ margin: "8px 0 6px" }}>Đọc đoạn văn</h3>
         <p className="meta" style={{ margin: 0 }}>
-          Không thay thẻ 10 từ CEFR. Gõ đoạn, chụp ảnh (OCR trên máy), hoặc nói vào micro. Nghe giọng Mỹ/Anh, IPA từng từ,
+          Không thay thẻ 10 từ CEFR. Gõ đoạn, chụp ảnh (OCR trên máy), hoặc nói vào micro. Nghe giọng Mỹ/Anh, IPA từng câu,
           ghi chú dễ nhầm, dịch tiếng Việt.
         </p>
         <button className="primary" type="button" onClick={() => go("/doc")}>

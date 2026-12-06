@@ -152,14 +152,48 @@ export type PassageNote = {
   body: string;
 };
 
+export type PassageLine = {
+  n: number;
+  english: string;
+  ipa: string;
+  words: PassageWord[];
+};
+
 export type PassageAnalysis = {
   words: PassageWord[];
+  lines: PassageLine[];
   notes: PassageNote[];
   known: number;
 };
 
 export function clipPassage(text: string) {
   return text.slice(0, MAX_PASSAGE_CHARS);
+}
+
+export function splitPassageSentences(text: string): string[] {
+  const trimmed = clipPassage(text).trim();
+  if (!trimmed) return [];
+  const parts: string[] = [];
+  const re = /[^.!?]+(?:[.!?]+|$)/g;
+  let match: RegExpExecArray | null;
+  while ((match = re.exec(trimmed))) {
+    const sentence = match[0].replace(/\s+/g, " ").trim();
+    if (sentence) parts.push(sentence);
+  }
+  return parts;
+}
+
+function stripIpaSlashes(ipa: string) {
+  return ipa.replace(/^\/+|\/+$/g, "").trim();
+}
+
+export function joinSentenceIpa(words: PassageWord[]): string {
+  const inner = words
+    .map((word) => (word.ipa ? stripIpaSlashes(word.ipa) : word.raw))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return inner ? `/${inner}/` : "";
 }
 
 function wordPieces(text: string) {
@@ -179,8 +213,8 @@ function lookupSpan(lemmas: string[], from: number): { item: LexItem; span: numb
   return null;
 }
 
-export function analyzePassage(text: string): PassageAnalysis {
-  const pieces = wordPieces(clipPassage(text));
+function tokenizeWords(text: string): PassageWord[] {
+  const pieces = wordPieces(text);
   const lemmas = pieces.map((piece) => piece.lemma);
   const words: PassageWord[] = [];
   let i = 0;
@@ -214,8 +248,27 @@ export function analyzePassage(text: string): PassageAnalysis {
     });
     i += 1;
   }
+  return words;
+}
 
-  return { words, notes: collectNotes(text, words), known: words.filter((word) => word.ipaSource === "cmu").length };
+export function analyzePassage(text: string): PassageAnalysis {
+  const clipped = clipPassage(text);
+  const lines: PassageLine[] = splitPassageSentences(clipped).map((english, index) => {
+    const words = tokenizeWords(english);
+    return {
+      n: index + 1,
+      english,
+      ipa: joinSentenceIpa(words),
+      words,
+    };
+  });
+  const words = lines.flatMap((line) => line.words);
+  return {
+    words,
+    lines,
+    notes: collectNotes(clipped, words),
+    known: words.filter((word) => word.ipaSource === "cmu").length,
+  };
 }
 
 function addNote(notes: PassageNote[], seen: Set<string>, note: PassageNote) {

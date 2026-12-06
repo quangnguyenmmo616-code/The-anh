@@ -151,7 +151,7 @@ export function PassagePage() {
     setTranslateBusy(true);
     setStatus("Đang dịch cả đoạn (MyMemory miễn phí)…");
     try {
-      const result = await translatePassage(text, analysis.words);
+      const result = await translatePassage(text, analysis.words, analysis.lines);
       setTranslation(result);
       setStatus(result.source === "mymemory" ? "Đã có bản dịch cả đoạn." : "Không dịch được cả câu — hiện nghĩa từng từ trong kho.");
     } finally {
@@ -170,8 +170,8 @@ export function PassagePage() {
         <span className="badge">Mục phụ · không thay thẻ 10 từ</span>
         <h2>Đọc đoạn văn</h2>
         <p className="meta">
-          Gõ đoạn tiếng Anh, tải/chụp ảnh để OCR, hoặc nói vào micro. Nghe giọng Mỹ hoặc Anh, xem IPA từng từ (kho CMUdict
-          2999 từ), ghi chú dễ nhầm, rồi dịch sang tiếng Việt.
+          Gõ đoạn tiếng Anh, tải/chụp ảnh để OCR, hoặc nói vào micro. Nghe giọng Mỹ hoặc Anh, xem IPA từng câu (kho CMUdict
+          2999 từ), ghi chú dễ nhầm, rồi dịch cả đoạn sang tiếng Việt.
         </p>
 
         <label>
@@ -275,36 +275,57 @@ export function PassagePage() {
         <p className="meta">{status}</p>
       </section>
 
-      {analysis.words.length > 0 && (
+      {analysis.lines.length > 0 && (
         <>
           <div className="section-title">
-            <h3>IPA từng từ</h3>
+            <h3>Phiên âm IPA</h3>
             <span>
               {analysis.known}/{analysis.words.length} có phiên âm CMUdict
             </span>
           </div>
           <p className="meta" style={{ marginTop: 0 }}>
-            Phiên âm lấy từ kho sẵn (CMUdict, tiếng Mỹ). Từ không có trong kho hiện “chưa có” — không bịa IPA. Giọng đọc
-            Anh/Mỹ là TTS của máy, độc lập với IPA.
+            Mỗi câu tiếng Anh, dòng dưới là IPA cả câu trong dấu / / (CMUdict, tiếng Mỹ). Từ không có trong kho giữ nguyên
+            chữ — không bịa IPA. Giọng đọc Anh/Mỹ là TTS của máy, độc lập với IPA. Bấm một câu để nghe câu đó.
           </p>
-          <div className="passage-words">
-            {analysis.words.map((word, index) => (
+          <div className="passage-lines">
+            {analysis.lines.map((line) => (
               <button
-                key={`${word.lemma}-${index}`}
-                className={`passage-word ${word.confuse ? "has-note" : ""}`}
+                key={`${line.n}-${line.english}`}
+                className={`passage-line ${line.words.some((word) => word.confuse) ? "has-note" : ""}`}
                 type="button"
                 onClick={() => {
                   unlockSpeech();
-                  void speakEnglish(word.raw, { lang: accent, rate: Math.min(rate, 1) }).catch(() => undefined);
+                  void speakEnglish(line.english, { lang: accent, rate: Math.min(rate, 1) }).catch(() => undefined);
                 }}
               >
-                <b>{word.raw}</b>
-                <span>{word.ipa || "chưa có IPA"}</span>
-                {word.vi ? <em>{word.vi}</em> : <em className="missing">không có trong kho</em>}
+                <b className="passage-line-en">
+                  <span className="passage-line-n">{line.n}.</span> {line.english}
+                </b>
+                <span className="passage-line-ipa">{line.ipa}</span>
               </button>
             ))}
           </div>
         </>
+      )}
+
+      {analysis.words.length > 0 && (
+        <section className="panel passage-translation">
+          <span className="badge">Dịch tiếng Việt</span>
+          <h3 style={{ margin: "8px 0" }}>Cả đoạn</h3>
+          <p className="meta">
+            Bấm dịch sẽ gửi đoạn tới MyMemory (miễn phí). Nếu mất mạng hoặc máy dịch từ chối, app ghép nghĩa các từ trong
+            kho thành một đoạn — không bịa bản dịch câu.
+          </p>
+          <button className="primary" type="button" disabled={translateBusy || !text.trim()} onClick={() => void translate()}>
+            {translateBusy ? "Đang dịch…" : "Dịch cả đoạn"}
+          </button>
+          {translation && (
+            <>
+              <p className="passage-translation-text">{translation.text}</p>
+              <p className="meta">{translation.label}</p>
+            </>
+          )}
+        </section>
       )}
 
       {analysis.notes.length > 0 && (
@@ -323,28 +344,6 @@ export function PassagePage() {
             </aside>
           ))}
         </>
-      )}
-
-      {analysis.words.length > 0 && (
-        <section className="panel" style={{ marginTop: 16 }}>
-          <span className="badge">Dịch tiếng Việt</span>
-          <h3 style={{ margin: "8px 0" }}>Cả đoạn</h3>
-          <p className="meta">
-            Bấm dịch sẽ gửi đoạn tới MyMemory (miễn phí). Nếu mất mạng hoặc máy dịch từ chối, app chỉ ghép nghĩa từng từ
-            trong kho — không bịa bản dịch câu.
-          </p>
-          <button className="primary" type="button" disabled={translateBusy || !text.trim()} onClick={() => void translate()}>
-            {translateBusy ? "Đang dịch…" : "Dịch cả đoạn"}
-          </button>
-          {translation && (
-            <>
-              <p className="vi" style={{ fontSize: 20, marginTop: 16, whiteSpace: "pre-wrap" }}>
-                {translation.text}
-              </p>
-              <p className="meta">{translation.label}</p>
-            </>
-          )}
-        </section>
       )}
     </>
   );

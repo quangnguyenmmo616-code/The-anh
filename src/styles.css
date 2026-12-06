@@ -1071,19 +1071,17 @@ button {
   min-height: 32px;
 }
 
-.passage-words {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.passage-lines {
+  display: grid;
+  gap: 10px;
   margin: 8px 0 18px;
 }
 
-.passage-word {
+.passage-line {
   display: grid;
-  gap: 2px;
-  min-width: 92px;
-  max-width: 100%;
-  padding: 10px 12px;
+  gap: 6px;
+  width: 100%;
+  padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: var(--card);
@@ -1091,28 +1089,40 @@ button {
   min-height: var(--tap);
 }
 
-.passage-word b {
+.passage-line-en {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.passage-line-n {
+  color: var(--muted);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.passage-line-ipa {
+  color: var(--muted);
   font-size: 15px;
+  line-height: 1.5;
+  font-family: Georgia, "Times New Roman", "Charis SIL", serif;
+  font-weight: 400;
 }
 
-.passage-word span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.passage-word em {
-  color: var(--forest-2);
-  font-style: normal;
-  font-size: 12px;
-}
-
-.passage-word em.missing {
-  color: var(--muted);
-}
-
-.passage-word.has-note {
+.passage-line.has-note {
   border-color: rgba(194, 65, 12, 0.45);
   background: #fff8f3;
+}
+
+.passage-translation {
+  margin-top: 16px;
+}
+
+.passage-translation-text {
+  margin: 16px 0 8px;
+  font-size: 18px;
+  line-height: 1.55;
+  white-space: pre-wrap;
 }
 
 .passage-note {
