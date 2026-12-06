@@ -60,19 +60,33 @@ const page = await context.newPage();
 
 try {
   await loginLearner(page);
-  await page.getByRole("button", { name: /Mục phụ: đọc đoạn văn/ }).waitFor();
   await page.getByRole("heading", { name: "Đọc đoạn văn" }).waitFor();
   await page.getByRole("button", { name: "Mở đọc đoạn" }).click();
-  await page.getByRole("heading", { name: "Đọc đoạn văn" }).waitFor();
   await page.getByText("Mục phụ · không thay thẻ 10 từ").waitFor();
 
   await page.getByRole("button", { name: "Đoạn mẫu" }).click();
-  await page.getByText("/həˈloʊ/").waitFor({ timeout: 5000 }).catch(() => undefined);
-  await page.getByText("IPA từng từ").waitFor();
-  await page.getByText("/ɡʊd ˈmɔrnɪŋ/").waitFor();
-  await page.getByText("chưa có IPA").waitFor({ timeout: 3000 }).catch(() => undefined);
+  await page.getByText("Phiên âm IPA").waitFor();
+  await page.locator(".passage-line-n").first().waitFor();
+  await page.locator(".passage-line-en").filter({ hasText: "Good morning." }).waitFor();
+  await page.locator(".passage-line-ipa").first().waitFor();
+  const firstIpa = (await page.locator(".passage-line-ipa").first().textContent()) || "";
+  if (!firstIpa.startsWith("/") || !firstIpa.endsWith("/")) {
+    throw new Error(`sentence IPA should be in slashes, got ${JSON.stringify(firstIpa)}`);
+  }
+  const passageChipCount = await page.locator(".passage-word").count();
+  if (passageChipCount !== 0) throw new Error(`expected no per-word IPA chips, got ${passageChipCount}`);
   await page.getByText("Dễ nhầm:").first().waitFor();
   await page.getByText("Âm th").waitFor();
+
+  await page.getByRole("button", { name: "Dịch cả đoạn" }).click();
+  await page.locator(".passage-translation-text").waitFor({ timeout: 30000 });
+  const translationText = (await page.locator(".passage-translation-text").textContent()) || "";
+  if (!translationText.trim()) throw new Error("expected a Vietnamese paragraph");
+  if (translationText.includes("→")) {
+    throw new Error(`translation should be one paragraph, not per-word arrows: ${JSON.stringify(translationText.slice(0, 120))}`);
+  }
+  const transBoxes = await page.locator(".passage-word").count();
+  if (transBoxes !== 0) throw new Error(`expected no per-word translation boxes, got ${transBoxes}`);
 
   await spySpeech(page);
   await page.getByRole("button", { name: "Giọng Mỹ" }).click();

@@ -1,4 +1,4 @@
-import { MAX_PASSAGE_CHARS, type PassageWord } from "./passage";
+import { MAX_PASSAGE_CHARS, type PassageLine, type PassageWord } from "./passage";
 
 export type TranslationSource = "mymemory" | "words";
 
@@ -37,16 +37,25 @@ export function isUsableMachineText(english: string, translated: string) {
   return true;
 }
 
-function wordFallback(words: PassageWord[]): TranslationResult {
-  const lines = words.map((word) => {
-    if (word.vi) return `${word.raw} → ${word.vi}`;
-    return `${word.raw} → (không có trong kho 2999 từ)`;
-  });
+function wordFallback(words: PassageWord[], lines?: PassageLine[]): TranslationResult {
+  const groups = lines?.length
+    ? lines.map((line) =>
+        line.words
+          .map((word) => word.vi)
+          .filter(Boolean)
+          .join(" "),
+      )
+    : [words.map((word) => word.vi).filter(Boolean).join(" ")];
+  const paragraph = groups
+    .filter(Boolean)
+    .join(". ")
+    .replace(/\s+/g, " ")
+    .trim();
   return {
-    text: lines.join("\n"),
+    text: paragraph,
     source: "words",
     label:
-      "Không phải bản dịch câu. Đây là nghĩa từng từ lấy từ kho CEFR 2999 từ (CMUdict/IPA). Từ không có trong kho không được đoán.",
+      "Không phải bản dịch câu. Đây là nghĩa các từ lấy từ kho CEFR 2999 từ, viết thành một đoạn. Từ không có trong kho không được đoán.",
   };
 }
 
@@ -89,7 +98,11 @@ async function serverChunk(english: string): Promise<string | null> {
   }
 }
 
-export async function translatePassage(english: string, words: PassageWord[]): Promise<TranslationResult> {
+export async function translatePassage(
+  english: string,
+  words: PassageWord[],
+  lines?: PassageLine[],
+): Promise<TranslationResult> {
   const text = english.replace(/\s+/g, " ").trim().slice(0, MAX_PASSAGE_CHARS);
   if (!text) {
     return { text: "", source: "words", label: "Chưa có đoạn để dịch." };
@@ -104,13 +117,13 @@ export async function translatePassage(english: string, words: PassageWord[]): P
     const viaServer = !direct && navigator.onLine ? await serverChunk(chunk) : null;
     const piece = direct || viaServer;
     if (!piece) {
-      return wordFallback(words);
+      return wordFallback(words, lines);
     }
     usedMemory = true;
     translated.push(piece);
   }
 
-  if (!usedMemory) return wordFallback(words);
+  if (!usedMemory) return wordFallback(words, lines);
 
   return {
     text: translated.join(" "),

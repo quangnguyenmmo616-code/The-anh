@@ -19,4 +19,4 @@ Mỗi bài 10 thẻ: kiểm tra chọn từ / viết từ; đạt **8/10** (ho�
 - Quản trị (PIN riêng, tự đặt lần đầu, không có mã mặc định): sửa từ, xóa bài
 - Phát âm Mỹ trên máy (Safari iPhone / Chrome Android)
 - Viết từng từ kèm ảnh minh họa
-- Mục phụ **Đọc đoạn văn** (`#/doc`): gõ / ảnh OCR (Tesseract trên máy) / micro (Web Speech); TTS Mỹ hoặc Anh + chỉnh tốc độ; IPA từng từ từ CMUdict 2999 từ; ghi chú dễ nhầm; dịch cả đoạn qua MyMemory (miễn phí) hoặc nghĩa từng từ nếu không dịch được — không bịa bản dịch.
+- Mục phụ **Đọc đoạn văn** (`#/doc`): gõ / ảnh OCR (Tesseract trên máy) / micro (Web Speech); TTS Mỹ hoặc Anh + chỉnh tốc độ; IPA từng câu (câu tiếng Anh, dòng IPA trong dấu / /); ghi chú dễ nhầm; dịch cả đoạn thành một đoạn tiếng Việt qua MyMemory (miễn phí) hoặc nghĩa các từ trong kho nếu không dịch được — không bịa bản dịch.
