@@ -71,17 +71,11 @@ export function buildQueue(state: UserProgress, lesson: Lesson, now = Date.now()
   }).slice(0, limit);
 }
 
-export function isLessonUnlocked(state: UserProgress, lesson: Lesson) {
-  return lesson.number <= state.passedCheckpoints + 1;
+export function isLessonUnlocked(_state: UserProgress, _lesson: Lesson) {
+  return true;
 }
 
-export function lessonGate(state: UserProgress, lesson: Lesson) {
-  if (state.pendingQuiz && state.pendingQuiz.lessonId !== lesson.id) {
-    return { ok: false, reason: `Hãy làm bài kiểm tra ${CHECKPOINT_EVERY} thẻ trước khi sang bài khác.` };
-  }
-  if (!isLessonUnlocked(state, lesson)) {
-    return { ok: false, reason: "Học và đạt bài kiểm tra bài trước để mở khóa." };
-  }
+export function lessonGate(_state: UserProgress, _lesson: Lesson) {
   return { ok: true, reason: "" };
 }
 

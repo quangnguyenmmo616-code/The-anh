@@ -9,7 +9,7 @@ import { lockAdmin, onDeckChange } from "./lib/admin";
 import { catalog, getLesson } from "./lib/catalog";
 import { parseDeckFile, warehouseCardsFromLessons } from "./lib/importDeck";
 import { levelClass } from "./lib/cefr";
-import { answersMatch, CHECKPOINT_EVERY, PASS_SCORE, passScoreFor } from "./lib/quiz";
+import { answersMatch, CHECKPOINT_EVERY, passScoreFor } from "./lib/quiz";
 import { studyReminders } from "./lib/reminders";
 import { localSimilarity, recognizeOnce, recorderMime, rmsOfBlob, speakUs, unlockSpeech } from "./lib/speak";
 import { formatMinutes, lessonGate, lessonStats, overallStats } from "./lib/stats";
@@ -17,6 +17,8 @@ import { addStudyTime, loadProgress, saveProgress } from "./lib/storage";
 import { lessonsFromWarehouse, mergeIntoWarehouse } from "./lib/warehouse";
 import { pullRemoteProgress, pushRemoteProgress } from "./lib/sync";
 import type { ConfuseNote, Flashcard, LocalAccount, UserProgress } from "./lib/types";
+import { isNamedLessonId } from "./data/named-lessons";
+import { enrichLessonCards } from "./lib/enrich";
 import { cardIpa, cardPos, cardSourceNote, cardVi, cardWord, formatPos, isSeedCard } from "./lib/vocab";
 
 function useHash() {
@@ -69,6 +71,7 @@ function StudyFront({ card }: { card: Flashcard }) {
       <h2 className="en">{word || "—"}</h2>
       {pos ? <p className="pos-tag">{pos}</p> : null}
       {ipa ? <p className="phonetic">{ipa}</p> : null}
+      {card.example && card.example !== word ? <p className="example">{card.example}</p> : null}
       <div className="listen-row">
         <ListenButton text={word} label="Nghe từ (US)" />
         {card.example && card.example !== word ? <ListenButton text={card.example} label="Nghe ví dụ" /> : null}
@@ -358,7 +361,7 @@ function HomePage({
       const lessonCount = lessonsFromWarehouse().length;
       setProgress((prev) => (prev.importedLessons.length ? { ...prev, importedLessons: [], updatedAt: Date.now() } : prev));
       setImportMsg(
-        `Đã thêm ${added} từ mới, bỏ ${skipped} trùng (không phân biệt hoa thường) từ “${file.name}”. Kho ${total} từ · ${lessonCount} bài (${CHECKPOINT_EVERY} từ/bài, kiểm tra ${PASS_SCORE}/${CHECKPOINT_EVERY}).`,
+        `Đã thêm ${added} từ mới, bỏ ${skipped} trùng (không phân biệt hoa thường) từ “${file.name}”. Kho ${total} từ · ${lessonCount} bài (${CHECKPOINT_EVERY} từ/bài).`,
       );
     } catch (error) {
       setImportMsg(error instanceof Error ? `Không nhập được: ${error.message}` : "Không nhập được tệp này.");
@@ -543,6 +546,10 @@ function HomePage({
 
 function LessonPage({ progress, lessonId }: { progress: UserProgress; lessonId: string }) {
   const lesson = getLesson(progress, lessonId);
+  useEffect(() => {
+    if (!lesson) return;
+    void enrichLessonCards(lesson.cards);
+  }, [lesson?.id]);
   if (!lesson) return <p className="empty">Không tìm thấy bài học.</p>;
   const gate = lessonGate(progress, lesson);
   const stats = lessonStats(progress, lesson);
@@ -558,11 +565,13 @@ function LessonPage({ progress, lessonId }: { progress: UserProgress; lessonId: 
         <h2>{lesson.titleVi}</h2>
         <p className="meta" style={{ margin: 0 }}>
           {lesson.blurb} {lesson.cards.length} thẻ.{" "}
-          {lesson.cards.every(isSeedCard)
-            ? "Từ kho CEFR 2999 từ có sẵn."
-            : lesson.cards.some(isSeedCard)
-              ? "Bài này trộn kho sẵn và tệp tải lên."
-              : "Từ tệp bạn tải lên (kho thêm)."}
+          {isNamedLessonId(lesson.id)
+            ? "Nghĩa tiếng Việt, ví dụ và ảnh minh họa đã điền sẵn."
+            : lesson.cards.every(isSeedCard)
+              ? "Từ kho CEFR 2999 từ có sẵn."
+              : lesson.cards.some(isSeedCard)
+                ? "Bài này trộn kho sẵn và tệp tải lên."
+                : "Từ tệp bạn tải lên (kho thêm)."}
         </p>
         <div className="metrics">
           <div className="metric">
@@ -636,6 +645,10 @@ function StudyPage({
   const lesson = getLesson(progress, lessonId);
   const gate = lesson ? lessonGate(progress, lesson) : { ok: false, reason: "Không có bài." };
   const cards = lesson?.cards ?? [];
+  useEffect(() => {
+    if (!lesson) return;
+    void enrichLessonCards(lesson.cards);
+  }, [lesson?.id]);
   const [index, setIndex] = useState(() => {
     const found = cardId ? cards.findIndex((item) => item.id === cardId) : 0;
     return found >= 0 ? found : 0;
@@ -721,7 +734,12 @@ function StudyPage({
           <div className="face back">
             <FaceCaption text="MẶT SAU - TIẾNG VIỆT" />
             <p className="vi">{cardVi(card)}</p>
-            {card.exampleVi ? <p className="example">{card.exampleVi}</p> : null}
+            {card.example || card.exampleVi ? (
+              <p className="example">
+                {card.example}
+                {card.exampleVi ? <em>{card.exampleVi}</em> : null}
+              </p>
+            ) : null}
             {card.confuse ? <ConfuseBox note={card.confuse} /> : null}
             <p className="source-note">{cardSourceNote(card)}</p>
           </div>
@@ -811,10 +829,10 @@ function QuizPage({
         <h2>
           {score}/{quiz.items.length}
         </h2>
-        <p className="meta">Cần {passScoreFor(quiz.items.length)}/{quiz.items.length} để mở bài tiếp theo.</p>
+        <p className="meta">Cần {passScoreFor(quiz.items.length)}/{quiz.items.length} để đạt. Có thể mở bài khác bất kỳ lúc nào.</p>
         {passed ? (
           <button className="primary" onClick={() => go("/")}>
-            Bài tiếp đã mở
+            Về tiến độ
           </button>
         ) : (
           <button
