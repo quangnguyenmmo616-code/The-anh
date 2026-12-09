@@ -1,5 +1,5 @@
 import { catalog } from "./catalog";
-import { CHECKPOINT_EVERY, PASS_SCORE } from "./cefr";
+import { CHECKPOINT_EVERY } from "./cefr";
 import { DAILY_GOAL_MS, type UserProgress } from "./types";
 import { lessonStats, overallStats } from "./stats";
 
@@ -23,7 +23,7 @@ export function studyReminders(progress: UserProgress, now = Date.now()): Remind
       id: "quiz",
       level: "block",
       title: `Bài kiểm tra ${CHECKPOINT_EVERY} thẻ đang chờ`,
-      body: `Làm bài kiểm tra ${lesson?.titleVi ?? ""} và đạt ${PASS_SCORE}/${CHECKPOINT_EVERY} trước khi học bài khác.`,
+      body: `Bài kiểm tra ${lesson?.titleVi ?? ""} đang chờ. Vẫn có thể mở bài khác.`,
     });
   }
 

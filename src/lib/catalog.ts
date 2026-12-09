@@ -1,11 +1,24 @@
+import { namedLessons } from "../data/named-lessons";
+import { applyEnrichment } from "./enrich";
 import type { Lesson, UserProgress } from "./types";
-import { lessonsFromWarehouse, migrateImportedLessons } from "./warehouse";
+import { lessonsFromWarehouse, migrateImportedLessons, wordKey } from "./warehouse";
 
 export function catalog(progress: UserProgress): Lesson[] {
   migrateImportedLessons(progress.importedLessons);
-  return lessonsFromWarehouse().map((lesson, index) => ({
+  const named = namedLessons();
+  const taken = new Set(
+    named.flatMap((lesson) => lesson.cards.map((card) => wordKey(card.front))).filter(Boolean),
+  );
+  const rest = lessonsFromWarehouse()
+    .map((lesson) => ({
+      ...lesson,
+      cards: lesson.cards.filter((card) => !taken.has(wordKey(card.front))),
+    }))
+    .filter((lesson) => lesson.cards.length > 0);
+  return [...named, ...rest].map((lesson, index) => ({
     ...lesson,
     number: index + 1,
+    cards: lesson.cards.map(applyEnrichment),
   }));
 }
 

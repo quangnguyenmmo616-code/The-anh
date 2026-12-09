@@ -1,6 +1,6 @@
 import { seedCards } from "../data/seed";
 import { confuseNote } from "../data/confuse";
-import { CEFR_LEVELS, CHECKPOINT_EVERY, PASS_SCORE, parseCefr, type CefrLevel } from "./cefr";
+import { CEFR_LEVELS, CHECKPOINT_EVERY, parseCefr, type CefrLevel } from "./cefr";
 import { persistCardImage } from "./pictures";
 import type { Flashcard, Lesson, WarehouseCard } from "./types";
 import { cardWord, hydrateVocab, isPosTag, isUsableVocab } from "./vocab";
@@ -198,7 +198,7 @@ export function buildLessons(cards: WarehouseCard[]): Lesson[] {
         titleEn: `${level} lesson ${part}`,
         level,
         topic: "Kho từ",
-        blurb: `Học xong bài thì kiểm tra (cần ${PASS_SCORE}/${CHECKPOINT_EVERY} với bài ${CHECKPOINT_EVERY} từ) để mở bài sau.`,
+        blurb: `Mỗi bài ${CHECKPOINT_EVERY} từ. Có thể mở bài khác bất kỳ lúc nào.`,
         cards: slice.map((card) => decorate({ ...card, lessonId: id })),
       });
       number += 1;

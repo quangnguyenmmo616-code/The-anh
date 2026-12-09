@@ -82,6 +82,18 @@ async function memoryChunk(english: string): Promise<string | null> {
   }
 }
 
+export async function translateEnglish(english: string): Promise<string | null> {
+  const text = english.replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  const online = typeof navigator === "undefined" || navigator.onLine;
+  if (!online) return null;
+  const direct = await memoryChunk(text);
+  if (direct) return direct;
+  const viaServer = await serverChunk(text);
+  if (viaServer && isUsableMachineText(text, viaServer)) return viaServer;
+  return viaServer;
+}
+
 async function serverChunk(english: string): Promise<string | null> {
   try {
     const response = await fetch("/api/translate", {

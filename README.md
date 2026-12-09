@@ -13,7 +13,7 @@ Mặt trước luôn hiện **từ tiếng Anh** (`cardWord()`), không hiện c
 
 Nhập Excel/PDF (CSV/JSON) là **kho thêm**: lọc trùng lemma tiếng Anh rồi **gắn sau** các bài CEFR. Không chiếm bài A1 · 1. Cột POS không map vào mặt trước.
 
-Mỗi bài 10 thẻ: kiểm tra chọn từ / viết từ; đạt **8/10** (hoặc 80% nếu bài lẻ) mới mở bài sau.
+Mỗi bài 10 thẻ, kiểm tra chọn từ / viết từ. Có thể mở bài khác bất kỳ lúc nào, không cần đạt 8/10 trước.
 
 - Tài khoản + PIN trên máy
 - Quản trị (PIN riêng, tự đặt lần đầu, không có mã mặc định): sửa từ, xóa bài
